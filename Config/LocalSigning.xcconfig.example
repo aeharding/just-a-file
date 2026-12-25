@@ -1,0 +1,10 @@
+// Copy this file to Config/LocalSigning.xcconfig (gitignored) to sign with your own Apple Developer team.
+// Never commit personal Team IDs, bundle identifiers, or App Group identifiers.
+
+// DEVELOPMENT_TEAM = YOURTEAMID
+// APP_BUNDLE_ID = com.example.JustAFile
+// AUTOFILL_BUNDLE_ID = com.example.JustAFile.AutoFill
+// APP_GROUP_ID[sdk=iphoneos*] = group.com.example.justafile
+// APP_GROUP_ID[sdk=iphonesimulator*] = group.com.example.justafile
+// APP_GROUP_ID[sdk=macosx*] = $(TeamIdentifierPrefix)com.example.justafile
+// KEYCHAIN_ACCESS_GROUP = $(AppIdentifierPrefix)com.example.justafile

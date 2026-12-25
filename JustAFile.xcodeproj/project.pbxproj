@@ -1,0 +1,770 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		047065158F55ABEBCC5F6AC1 /* ExtensionPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */; };
+		05C3757A2B95794E5F23AFF3 /* JustAFileAutoFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DB129BAB4A6A97FB79849422 /* JustAFileAutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		084E70A9F68900139DA5BB66 /* CXFMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */; };
+		0B040A67CFBC1E056689686B /* CBOREncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D4FAB130946B049D82A060 /* CBOREncoder.swift */; };
+		1C351D2810100FCC98898AB7 /* JustAFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B21A8B4EF867F868E0A35 /* JustAFileTests.swift */; };
+		1F07993159C82E316B7D7D36 /* BinaryIntegrityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64DC09350B5818BEE1E1D24D /* BinaryIntegrityView.swift */; };
+		20B19C421F5702E9030955C1 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B3A5207A6112F729D89F48 /* AppConfiguration.swift */; };
+		249AE4D20304F3B9F16615E5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765019E4F618E620B0FF8F0A /* SettingsView.swift */; };
+		293F9A31B67414363AFE06AA /* ExportFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118CFC245933696D16C7A698 /* ExportFormatter.swift */; };
+		2F923F1C16006AA35DFC7B93 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
+		3CAA143EC2183C980A11C1B9 /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
+		3DC8A17AFA59338EE7F66E70 /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
+		3E993DB40FE3848B5AA56230 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
+		3F407983F955E4807D78F981 /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
+		44CF2FB8CB0481AD363FBCB1 /* AddCredentialSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82525A866ABC0BC238B9BDDB /* AddCredentialSheet.swift */; };
+		4C3C418D2CF17614C0F75540 /* KeychainMasterKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */; };
+		536E0826AF08FA50E481C3A0 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B3A5207A6112F729D89F48 /* AppConfiguration.swift */; };
+		53E2D9746EE947C9523B6A8E /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */; };
+		5E5B00DE70E86EF09539F0DA /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A522A49882DCB7507A619 /* VaultModels.swift */; };
+		628090B88B34D4659367A440 /* Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3205FDCED56526739F1F8E /* Base64URL.swift */; };
+		62CA8B562C390F7B01C8279E /* CBOREncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D4FAB130946B049D82A060 /* CBOREncoder.swift */; };
+		62EC207143B4427F38857C36 /* KeychainMasterKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */; };
+		65836C717360BA52BBB5CE42 /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FB22705136FF633EBF5807 /* ItemDetailView.swift */; };
+		718F57F70F1E439D0C259267 /* ImportSummarySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6A56919298120889F2E49A /* ImportSummarySheet.swift */; };
+		72AD8FFD68EB796D4A2F850C /* CXFMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */; };
+		76D36A79F5F6DD2FDDD0BBD0 /* Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3205FDCED56526739F1F8E /* Base64URL.swift */; };
+		7FA8DE17EEDA3DF5D613B133 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
+		81AD5B9DEF839AC7FA2E5135 /* ExportFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118CFC245933696D16C7A698 /* ExportFormatter.swift */; };
+		8A2DAD999534F2C6A1E4416E /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A522A49882DCB7507A619 /* VaultModels.swift */; };
+		9391D00151E7F4A1D4F37A6B /* KeychainMasterKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */; };
+		9436CD3F51A44F77DD40288A /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */; };
+		97797731E8CCD271BA2A1BCF /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
+		ACF51B667BEBD88FB6D77499 /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A522A49882DCB7507A619 /* VaultModels.swift */; };
+		BA802206E8E82F0E363926B7 /* Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3205FDCED56526739F1F8E /* Base64URL.swift */; };
+		C25790DB4269AD8ED56BCCC5 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
+		C42162BC4332CAD3BA431D5D /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B3A5207A6112F729D89F48 /* AppConfiguration.swift */; };
+		CBFC8F11B4BB3A7E2FB7F5F2 /* WebAuthnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */; };
+		D35CDB39E36DA82BDEECCFCE /* WebAuthnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */; };
+		D617C2E7314B767448C551C1 /* ExportFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118CFC245933696D16C7A698 /* ExportFormatter.swift */; };
+		DA351304C0BD17F6BE43AAD5 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
+		E3D3DE45697B5C5D1529DF7C /* HowPasskeysWorkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5693E5519666A68C6620BA79 /* HowPasskeysWorkView.swift */; };
+		E5BC7EF22E1F6F0DAAA61FDD /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
+		E9A43DDDA87B0FBD3CA035E8 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
+		ED69CA6AC5408FA44AA3EB64 /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
+		EFCFC9336AEC68104AC85150 /* ExportFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C35178901724088B70EF7D8 /* ExportFlowViews.swift */; };
+		F11C4A04014F05BFD1F682D6 /* WebAuthnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */; };
+		F7EA4DA29AF35D4CE5AC878B /* CXFMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */; };
+		F9259525733AD0D86FB6306C /* VaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4969FF7A36A69319E212FCB /* VaultViewModel.swift */; };
+		FCC73853780B8ABF653BA1C6 /* VaultListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720AFD904BC513756D5306C1 /* VaultListView.swift */; };
+		FDD0437250E17AC8BC0770EC /* JustAFileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E028ED04A799ED15EB40ED9D /* JustAFileApp.swift */; };
+		FEA3E4095F620C34CB33F36D /* CBOREncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D4FAB130946B049D82A060 /* CBOREncoder.swift */; };
+		FFBFA3FDB1A40043163E96B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 380AC69DB50E22AB8A2B2A5E /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E715E8F2F0E48BCDABEED822 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8905DDFF1D1D70DF915E9110 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 733F395DD57F948A6D07012C;
+			remoteInfo = JustAFileAutoFill;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BDD5A6F0C4AD1B83B1CFCDA2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				05C3757A2B95794E5F23AFF3 /* JustAFileAutoFill.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		118CFC245933696D16C7A698 /* ExportFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFormatter.swift; sourceTree = "<group>"; };
+		13FB22705136FF633EBF5807 /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
+		14B3A5207A6112F729D89F48 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
+		169EA88202B95D5B301E6007 /* BiometricGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricGate.swift; sourceTree = "<group>"; };
+		22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStoreSync.swift; sourceTree = "<group>"; };
+		29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedVaultStore.swift; sourceTree = "<group>"; };
+		380AC69DB50E22AB8A2B2A5E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5693E5519666A68C6620BA79 /* HowPasskeysWorkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HowPasskeysWorkView.swift; sourceTree = "<group>"; };
+		5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
+		5E6A522A49882DCB7507A619 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
+		64DC09350B5818BEE1E1D24D /* BinaryIntegrityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryIntegrityView.swift; sourceTree = "<group>"; };
+		687450E54B8E9175951AF170 /* JustAFile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JustAFile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		69CE966A93C4CF5B0A6176DD /* JustAFileTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JustAFileTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAuthnEngine.swift; sourceTree = "<group>"; };
+		720AFD904BC513756D5306C1 /* VaultListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultListView.swift; sourceTree = "<group>"; };
+		765019E4F618E620B0FF8F0A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		76D4FAB130946B049D82A060 /* CBOREncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOREncoder.swift; sourceTree = "<group>"; };
+		7C35178901724088B70EF7D8 /* ExportFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlowViews.swift; sourceTree = "<group>"; };
+		82525A866ABC0BC238B9BDDB /* AddCredentialSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCredentialSheet.swift; sourceTree = "<group>"; };
+		91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPickerView.swift; sourceTree = "<group>"; };
+		92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMasterKey.swift; sourceTree = "<group>"; };
+		94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
+		A71B21A8B4EF867F868E0A35 /* JustAFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustAFileTests.swift; sourceTree = "<group>"; };
+		AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CXFMapper.swift; sourceTree = "<group>"; };
+		AE3205FDCED56526739F1F8E /* Base64URL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64URL.swift; sourceTree = "<group>"; };
+		B79137E6B09587EB524088BC /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		DB129BAB4A6A97FB79849422 /* JustAFileAutoFill.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JustAFileAutoFill.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF6A56919298120889F2E49A /* ImportSummarySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSummarySheet.swift; sourceTree = "<group>"; };
+		E028ED04A799ED15EB40ED9D /* JustAFileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustAFileApp.swift; sourceTree = "<group>"; };
+		ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PKCS8Inspector.swift; sourceTree = "<group>"; };
+		F4969FF7A36A69319E212FCB /* VaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0E18BE43040555AD3B8DB713 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				A71B21A8B4EF867F868E0A35 /* JustAFileTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		56394FB89A65CD0D5BA4115E = {
+			isa = PBXGroup;
+			children = (
+				E30F12229E1F8930CCDE02B3 /* App */,
+				94BB2511FF55E4A9C19B1DA1 /* AutoFillExtension */,
+				AC2A762C2E7BE6489BDAD14E /* Config */,
+				C79718E3714C4CB933156168 /* Shared */,
+				0E18BE43040555AD3B8DB713 /* Tests */,
+				FE42419D0252600729C51314 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		91A470610F480BA6B26F7C83 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				82525A866ABC0BC238B9BDDB /* AddCredentialSheet.swift */,
+				64DC09350B5818BEE1E1D24D /* BinaryIntegrityView.swift */,
+				7C35178901724088B70EF7D8 /* ExportFlowViews.swift */,
+				5693E5519666A68C6620BA79 /* HowPasskeysWorkView.swift */,
+				DF6A56919298120889F2E49A /* ImportSummarySheet.swift */,
+				13FB22705136FF633EBF5807 /* ItemDetailView.swift */,
+				94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */,
+				765019E4F618E620B0FF8F0A /* SettingsView.swift */,
+				720AFD904BC513756D5306C1 /* VaultListView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		94BB2511FF55E4A9C19B1DA1 /* AutoFillExtension */ = {
+			isa = PBXGroup;
+			children = (
+				5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */,
+				91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */,
+			);
+			path = AutoFillExtension;
+			sourceTree = "<group>";
+		};
+		9657C819554E974BBAD20FFD /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				76D4FAB130946B049D82A060 /* CBOREncoder.swift */,
+				29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */,
+				92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */,
+				ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */,
+				6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */,
+			);
+			path = Crypto;
+			sourceTree = "<group>";
+		};
+		AC2A762C2E7BE6489BDAD14E /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B79137E6B09587EB524088BC /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		C79718E3714C4CB933156168 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				14B3A5207A6112F729D89F48 /* AppConfiguration.swift */,
+				9657C819554E974BBAD20FFD /* Crypto */,
+				F9877449B1A3DFC1452B8AE1 /* Exchange */,
+				E651FA2719F5363AD0988305 /* Models */,
+				F578174926CB4BD34C1AC917 /* Security */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E30F12229E1F8930CCDE02B3 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				380AC69DB50E22AB8A2B2A5E /* Assets.xcassets */,
+				E028ED04A799ED15EB40ED9D /* JustAFileApp.swift */,
+				F4969FF7A36A69319E212FCB /* VaultViewModel.swift */,
+				91A470610F480BA6B26F7C83 /* Views */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E651FA2719F5363AD0988305 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AE3205FDCED56526739F1F8E /* Base64URL.swift */,
+				5E6A522A49882DCB7507A619 /* VaultModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F578174926CB4BD34C1AC917 /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				169EA88202B95D5B301E6007 /* BiometricGate.swift */,
+				22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */,
+			);
+			path = Security;
+			sourceTree = "<group>";
+		};
+		F9877449B1A3DFC1452B8AE1 /* Exchange */ = {
+			isa = PBXGroup;
+			children = (
+				AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */,
+				118CFC245933696D16C7A698 /* ExportFormatter.swift */,
+			);
+			path = Exchange;
+			sourceTree = "<group>";
+		};
+		FE42419D0252600729C51314 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				687450E54B8E9175951AF170 /* JustAFile.app */,
+				DB129BAB4A6A97FB79849422 /* JustAFileAutoFill.appex */,
+				69CE966A93C4CF5B0A6176DD /* JustAFileTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		733F395DD57F948A6D07012C /* JustAFileAutoFill */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE30387C3421BDF3AB3F25D9 /* Build configuration list for PBXNativeTarget "JustAFileAutoFill" */;
+			buildPhases = (
+				67A9B21B3C574F19D86ADBB3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JustAFileAutoFill;
+			packageProductDependencies = (
+			);
+			productName = JustAFileAutoFill;
+			productReference = DB129BAB4A6A97FB79849422 /* JustAFileAutoFill.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9FC97FB87F37B293143A78F6 /* JustAFileTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB81A7484B059F3E2C8D973D /* Build configuration list for PBXNativeTarget "JustAFileTests" */;
+			buildPhases = (
+				282F701D9C25A8BE81BCDE2A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JustAFileTests;
+			packageProductDependencies = (
+			);
+			productName = JustAFileTests;
+			productReference = 69CE966A93C4CF5B0A6176DD /* JustAFileTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DFD41341B7E67D4F730CDD6A /* JustAFile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8A592969A989A008D7015A0B /* Build configuration list for PBXNativeTarget "JustAFile" */;
+			buildPhases = (
+				0B55C9D6DA2D1C9CC74620DB /* Sources */,
+				65140C344BE094C0F3F63505 /* Resources */,
+				BDD5A6F0C4AD1B83B1CFCDA2 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3223E1C7075FCBBC58FB775D /* PBXTargetDependency */,
+			);
+			name = JustAFile;
+			packageProductDependencies = (
+			);
+			productName = JustAFile;
+			productReference = 687450E54B8E9175951AF170 /* JustAFile.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8905DDFF1D1D70DF915E9110 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					733F395DD57F948A6D07012C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					9FC97FB87F37B293143A78F6 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					DFD41341B7E67D4F730CDD6A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 31413B87BC4CBFFF12519B19 /* Build configuration list for PBXProject "JustAFile" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 56394FB89A65CD0D5BA4115E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FE42419D0252600729C51314 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DFD41341B7E67D4F730CDD6A /* JustAFile */,
+				733F395DD57F948A6D07012C /* JustAFileAutoFill */,
+				9FC97FB87F37B293143A78F6 /* JustAFileTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		65140C344BE094C0F3F63505 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFBFA3FDB1A40043163E96B9 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0B55C9D6DA2D1C9CC74620DB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44CF2FB8CB0481AD363FBCB1 /* AddCredentialSheet.swift in Sources */,
+				20B19C421F5702E9030955C1 /* AppConfiguration.swift in Sources */,
+				BA802206E8E82F0E363926B7 /* Base64URL.swift in Sources */,
+				1F07993159C82E316B7D7D36 /* BinaryIntegrityView.swift in Sources */,
+				DA351304C0BD17F6BE43AAD5 /* BiometricGate.swift in Sources */,
+				FEA3E4095F620C34CB33F36D /* CBOREncoder.swift in Sources */,
+				72AD8FFD68EB796D4A2F850C /* CXFMapper.swift in Sources */,
+				ED69CA6AC5408FA44AA3EB64 /* CredentialStoreSync.swift in Sources */,
+				7FA8DE17EEDA3DF5D613B133 /* EncryptedVaultStore.swift in Sources */,
+				EFCFC9336AEC68104AC85150 /* ExportFlowViews.swift in Sources */,
+				81AD5B9DEF839AC7FA2E5135 /* ExportFormatter.swift in Sources */,
+				E3D3DE45697B5C5D1529DF7C /* HowPasskeysWorkView.swift in Sources */,
+				718F57F70F1E439D0C259267 /* ImportSummarySheet.swift in Sources */,
+				65836C717360BA52BBB5CE42 /* ItemDetailView.swift in Sources */,
+				FDD0437250E17AC8BC0770EC /* JustAFileApp.swift in Sources */,
+				4C3C418D2CF17614C0F75540 /* KeychainMasterKey.swift in Sources */,
+				53E2D9746EE947C9523B6A8E /* LockScreenView.swift in Sources */,
+				3DC8A17AFA59338EE7F66E70 /* PKCS8Inspector.swift in Sources */,
+				249AE4D20304F3B9F16615E5 /* SettingsView.swift in Sources */,
+				FCC73853780B8ABF653BA1C6 /* VaultListView.swift in Sources */,
+				5E5B00DE70E86EF09539F0DA /* VaultModels.swift in Sources */,
+				F9259525733AD0D86FB6306C /* VaultViewModel.swift in Sources */,
+				F11C4A04014F05BFD1F682D6 /* WebAuthnEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		282F701D9C25A8BE81BCDE2A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				536E0826AF08FA50E481C3A0 /* AppConfiguration.swift in Sources */,
+				628090B88B34D4659367A440 /* Base64URL.swift in Sources */,
+				3E993DB40FE3848B5AA56230 /* BiometricGate.swift in Sources */,
+				0B040A67CFBC1E056689686B /* CBOREncoder.swift in Sources */,
+				084E70A9F68900139DA5BB66 /* CXFMapper.swift in Sources */,
+				3CAA143EC2183C980A11C1B9 /* CredentialStoreSync.swift in Sources */,
+				E9A43DDDA87B0FBD3CA035E8 /* EncryptedVaultStore.swift in Sources */,
+				D617C2E7314B767448C551C1 /* ExportFormatter.swift in Sources */,
+				1C351D2810100FCC98898AB7 /* JustAFileTests.swift in Sources */,
+				9391D00151E7F4A1D4F37A6B /* KeychainMasterKey.swift in Sources */,
+				3F407983F955E4807D78F981 /* PKCS8Inspector.swift in Sources */,
+				ACF51B667BEBD88FB6D77499 /* VaultModels.swift in Sources */,
+				CBFC8F11B4BB3A7E2FB7F5F2 /* WebAuthnEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67A9B21B3C574F19D86ADBB3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C42162BC4332CAD3BA431D5D /* AppConfiguration.swift in Sources */,
+				76D36A79F5F6DD2FDDD0BBD0 /* Base64URL.swift in Sources */,
+				C25790DB4269AD8ED56BCCC5 /* BiometricGate.swift in Sources */,
+				62CA8B562C390F7B01C8279E /* CBOREncoder.swift in Sources */,
+				F7EA4DA29AF35D4CE5AC878B /* CXFMapper.swift in Sources */,
+				9436CD3F51A44F77DD40288A /* CredentialProviderViewController.swift in Sources */,
+				E5BC7EF22E1F6F0DAAA61FDD /* CredentialStoreSync.swift in Sources */,
+				2F923F1C16006AA35DFC7B93 /* EncryptedVaultStore.swift in Sources */,
+				293F9A31B67414363AFE06AA /* ExportFormatter.swift in Sources */,
+				047065158F55ABEBCC5F6AC1 /* ExtensionPickerView.swift in Sources */,
+				62EC207143B4427F38857C36 /* KeychainMasterKey.swift in Sources */,
+				97797731E8CCD271BA2A1BCF /* PKCS8Inspector.swift in Sources */,
+				8A2DAD999534F2C6A1E4416E /* VaultModels.swift in Sources */,
+				D35CDB39E36DA82BDEECCFCE /* WebAuthnEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3223E1C7075FCBBC58FB775D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 733F395DD57F948A6D07012C /* JustAFileAutoFill */;
+			targetProxy = E715E8F2F0E48BCDABEED822 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0621F51CB2F6A6D5442CD86C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.justafile.JustAFileTests;
+				PRODUCT_MODULE_NAME = JustAFileTests;
+				PRODUCT_NAME = JustAFileTests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1AB20C1777FE4A3D7E9EA980 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B79137E6B09587EB524088BC /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		2C0EA71F957F05CD3BADF7E3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "App/JustAFile-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "App/JustAFile-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/JustAFile-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = JustAFile;
+				PRODUCT_NAME = "Just a File";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3DC8E93969447D13154622B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "AutoFillExtension/AutoFill-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "AutoFillExtension/AutoFill-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "AutoFillExtension/AutoFill-macOS.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AutoFillExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(AUTOFILL_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = JustAFileAutoFill;
+				PRODUCT_NAME = JustAFileAutoFill;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7FFE033DD698C6AF6444387F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B79137E6B09587EB524088BC /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8212EB0B6EAA8BFC6D5D942F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "AutoFillExtension/AutoFill-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "AutoFillExtension/AutoFill-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "AutoFillExtension/AutoFill-macOS.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AutoFillExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(AUTOFILL_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = JustAFileAutoFill;
+				PRODUCT_NAME = JustAFileAutoFill;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8ABF9B3EA7EDB50F2A206B66 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.justafile.JustAFileTests;
+				PRODUCT_MODULE_NAME = JustAFileTests;
+				PRODUCT_NAME = JustAFileTests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E45B0B1F7180B1BD1E592245 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "App/JustAFile-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "App/JustAFile-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/JustAFile-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = JustAFile;
+				PRODUCT_NAME = "Just a File";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		31413B87BC4CBFFF12519B19 /* Build configuration list for PBXProject "JustAFile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7FFE033DD698C6AF6444387F /* Debug */,
+				1AB20C1777FE4A3D7E9EA980 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8A592969A989A008D7015A0B /* Build configuration list for PBXNativeTarget "JustAFile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E45B0B1F7180B1BD1E592245 /* Debug */,
+				2C0EA71F957F05CD3BADF7E3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DB81A7484B059F3E2C8D973D /* Build configuration list for PBXNativeTarget "JustAFileTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0621F51CB2F6A6D5442CD86C /* Debug */,
+				8ABF9B3EA7EDB50F2A206B66 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FE30387C3421BDF3AB3F25D9 /* Build configuration list for PBXNativeTarget "JustAFileAutoFill" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3DC8E93969447D13154622B7 /* Debug */,
+				8212EB0B6EAA8BFC6D5D942F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8905DDFF1D1D70DF915E9110 /* Project object */;
+}

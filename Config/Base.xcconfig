@@ -1,0 +1,24 @@
+// Open-source default build settings for Just a File.
+// Override locally in Config/LocalSigning.xcconfig (gitignored) when signing for a physical device.
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+APP_BUNDLE_ID = app.justafile.JustAFile
+AUTOFILL_BUNDLE_ID = app.justafile.JustAFile.AutoFill
+
+APP_GROUP_ID[sdk=iphoneos*] = group.app.justafile.vault
+APP_GROUP_ID[sdk=iphonesimulator*] = group.app.justafile.vault
+APP_GROUP_ID[sdk=macosx*] = $(TeamIdentifierPrefix)app.justafile.vault
+
+KEYCHAIN_ACCESS_GROUP = $(AppIdentifierPrefix)app.justafile.vault
+
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+STRING_CATALOG_GENERATE_SYMBOLS = NO
+
+#include? "LocalSigning.xcconfig"

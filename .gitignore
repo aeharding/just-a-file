@@ -1,0 +1,20 @@
+# Xcode & Swift
+.DS_Store
+*.xcuserdata
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+build/
+.build/
+.swiftpm/
+
+# Local signing overrides (never commit personal Team IDs or App Groups)
+Config/LocalSigning.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+
+# Scratch / preview outputs
+*.ipa
+*.xcarchive
