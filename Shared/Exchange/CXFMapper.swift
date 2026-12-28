@@ -1,12 +1,29 @@
 import AuthenticationServices
 import Foundation
 
-public struct VaultImportSummary: Equatable, Sendable {
+public struct VaultImportSummary: Identifiable, Equatable, Sendable {
+    public let id: UUID
     public let sourceDescription: String
     public let addedPasskeys: Int
     public let addedPasswords: Int
     public let updatedItems: Int
     public let skippedDuplicates: Int
+
+    public init(
+        id: UUID = UUID(),
+        sourceDescription: String,
+        addedPasskeys: Int,
+        addedPasswords: Int,
+        updatedItems: Int,
+        skippedDuplicates: Int
+    ) {
+        self.id = id
+        self.sourceDescription = sourceDescription
+        self.addedPasskeys = addedPasskeys
+        self.addedPasswords = addedPasswords
+        self.updatedItems = updatedItems
+        self.skippedDuplicates = skippedDuplicates
+    }
 
     public var totalAdded: Int { addedPasskeys + addedPasswords }
 }

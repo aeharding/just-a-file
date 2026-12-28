@@ -105,11 +105,8 @@ private struct RootContainerView: View {
             }
             #endif
         }
-        .sheet(item: Binding(
-            get: { viewModel.activeImportSummary.map(ImportSummaryBox.init) },
-            set: { if $0 == nil { viewModel.activeImportSummary = nil } }
-        )) { box in
-            ImportSummarySheet(summary: box.summary)
+        .sheet(item: $viewModel.activeImportSummary) { summary in
+            ImportSummarySheet(summary: summary)
         }
         .alert(
             "Notice",
@@ -125,9 +122,4 @@ private struct RootContainerView: View {
             Text(viewModel.errorBannerMessage ?? "")
         }
     }
-}
-
-private struct ImportSummaryBox: Identifiable {
-    let id = UUID()
-    let summary: VaultImportSummary
 }

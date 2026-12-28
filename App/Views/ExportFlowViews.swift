@@ -69,7 +69,7 @@ struct ExportOptionsSheet: View {
     @State private var showingSupervisionAlert = false
     @State private var approvedArtifact: ExportArtifact?
     @State private var showingFileExporter = false
-    @State private var shareFileURL: URL?
+    @State private var shareItem: ShareURLItem?
     @State private var localError: String?
 
     private var availableFormats: [CredentialExportFormat] {
@@ -206,10 +206,7 @@ struct ExportOptionsSheet: View {
                 }
             }
             #if os(iOS)
-            .sheet(item: Binding(
-                get: { shareFileURL.map(ShareURLItem.init) },
-                set: { if $0 == nil { shareFileURL = nil } }
-            )) { item in
+            .sheet(item: $shareItem) { item in
                 ActivityShareSheet(url: item.url) { completed in
                     if completed {
                         viewModel.showToast("Shared \(item.url.lastPathComponent).")
@@ -236,7 +233,8 @@ struct ExportOptionsSheet: View {
             case .saveToFiles:
                 showingFileExporter = true
             case .shareSheet:
-                shareFileURL = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+                let url = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+                shareItem = ShareURLItem(url: url)
             }
         } catch {
             localError = error.localizedDescription
@@ -244,12 +242,12 @@ struct ExportOptionsSheet: View {
     }
 }
 
-#if os(iOS)
 private struct ShareURLItem: Identifiable {
     let id = UUID()
     let url: URL
 }
 
+#if os(iOS)
 private struct ActivityShareSheet: UIViewControllerRepresentable {
     let url: URL
     let onComplete: (Bool) -> Void
