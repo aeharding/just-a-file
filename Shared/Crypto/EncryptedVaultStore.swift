@@ -42,6 +42,10 @@ public final class EncryptedVaultStore: @unchecked Sendable {
 
     public var vaultURL: URL { fileURL }
 
+    public var vaultFileExists: Bool {
+        fileManager.fileExists(atPath: fileURL.path)
+    }
+
     public func load() throws -> VaultDatabase {
         try queue.sync {
             guard fileManager.fileExists(atPath: fileURL.path) else {

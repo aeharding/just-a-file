@@ -39,7 +39,7 @@ public final class VaultViewModel {
     }
 
     public var pendingImportToken: UUID?
-    public var activeImportSummary: VaultImportSummary?
+    public var importBannerText: String?
     public var errorBannerMessage: String?
     public var toastMessage: String?
 
@@ -54,7 +54,13 @@ public final class VaultViewModel {
         self.autoLockTimeout = AutoLockTimeout(rawValue: savedSeconds) ?? .oneMinute
 
         do {
-            self.store = try EncryptedVaultStore()
+            let store = try EncryptedVaultStore()
+            self.store = store
+            if !store.vaultFileExists {
+                // First launch with no saved credentials yet: show the empty state immediately
+                // without putting a Face ID wall in front of an empty vault.
+                self.isUnlocked = true
+            }
         } catch {
             self.errorBannerMessage = "Could not initialize local vault storage: \(error.localizedDescription)"
         }
@@ -63,17 +69,21 @@ public final class VaultViewModel {
     // MARK: - Filtered Items
 
     public var filteredItems: [VaultItem] {
-        database.items.filter { item in
-            switch selectedFilter {
-            case .all:
-                break
-            case .passkeys:
-                guard item.hasPasskey else { return false }
-            case .passwords:
-                guard item.hasPassword else { return false }
+        database.items
+            .filter { item in
+                switch selectedFilter {
+                case .all:
+                    break
+                case .passkeys:
+                    guard item.hasPasskey else { return false }
+                case .passwords:
+                    guard item.hasPassword else { return false }
+                }
+                return item.matches(searchText: searchText)
             }
-            return item.matches(searchText: searchText)
-        }
+            .sorted { lhs, rhs in
+                lhs.displayTitle.localizedCaseInsensitiveCompare(rhs.displayTitle) == .orderedAscending
+            }
     }
 
     public var selectedItem: VaultItem? {
@@ -120,6 +130,9 @@ public final class VaultViewModel {
     }
 
     public func lock() {
+        guard let store, store.vaultFileExists, !database.items.isEmpty else {
+            return
+        }
         isUnlocked = false
         database = VaultDatabase()
         selectedItemID = nil
@@ -153,6 +166,17 @@ public final class VaultViewModel {
             throw EncryptedVaultError.invalidEnvelope
         }
         database = try store.load()
+        selectSensibleDefaultFilter()
+    }
+
+    private func selectSensibleDefaultFilter() {
+        if passkeyCount > 0 {
+            selectedFilter = .passkeys
+        } else if passwordCount > 0 {
+            selectedFilter = .passwords
+        } else {
+            selectedFilter = .all
+        }
     }
 
     public func refreshAutoFillStatus() async {
@@ -173,8 +197,9 @@ public final class VaultViewModel {
             let item = try WebAuthnEngine.generateTestPasskeyItem(sequenceNumber: counter)
             defaults.set(counter + 1, forKey: DefaultsKey.testPasskeyCounter)
             try addItem(item)
+            selectedFilter = .passkeys
             selectedItemID = item.id
-            showToast("Generated P-256 test passkey for \(item.passkey?.relyingPartyIdentifier ?? "demo.example").")
+            showToast("Generated test passkey for \(item.passkey?.relyingPartyIdentifier ?? "demo.example").")
         } catch {
             errorBannerMessage = error.localizedDescription
         }
@@ -263,10 +288,8 @@ public final class VaultViewModel {
                 sourceDescription: "Credential Exchange Handoff"
             )
             try persistAndSync()
-            if let first = database.items.first, selectedItemID == nil {
-                selectedItemID = first.id
-            }
-            activeImportSummary = summary
+            selectSensibleDefaultFilter()
+            showImportBanner(summary)
         } catch {
             errorBannerMessage = "Credential Exchange import failed: \(Self.detailedErrorMessage(error))"
         }
@@ -332,12 +355,29 @@ public final class VaultViewModel {
                 sourceDescription: url.lastPathComponent
             )
             try persistAndSync()
-            if let first = database.items.first, selectedItemID == nil {
-                selectedItemID = first.id
-            }
-            activeImportSummary = summary
+            selectSensibleDefaultFilter()
+            showImportBanner(summary)
         } catch {
             errorBannerMessage = error.localizedDescription
+        }
+    }
+
+    private func showImportBanner(_ summary: VaultImportSummary) {
+        var parts: [String] = []
+        if summary.addedPasskeys > 0 {
+            parts.append("\(summary.addedPasskeys) \(summary.addedPasskeys == 1 ? "passkey" : "passkeys")")
+        }
+        if summary.addedPasswords > 0 {
+            parts.append("\(summary.addedPasswords) \(summary.addedPasswords == 1 ? "password" : "passwords")")
+        }
+        if parts.isEmpty {
+            if summary.updatedItems > 0 {
+                importBannerText = "Updated \(summary.updatedItems) existing \(summary.updatedItems == 1 ? "item" : "items")."
+            } else {
+                importBannerText = "Everything from this handoff is already in your vault."
+            }
+        } else {
+            importBannerText = "Imported \(parts.joined(separator: " and ")). Ceremonial handoff complete."
         }
     }
 

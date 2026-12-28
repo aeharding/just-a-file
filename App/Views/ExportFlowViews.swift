@@ -58,7 +58,6 @@ private enum ExportDeliveryAction {
 }
 
 struct ExportOptionsSheet: View {
-    /// When `nil`, exports the entire vault; otherwise exports the single credential item.
     let targetItem: VaultItem?
     @Bindable var viewModel: VaultViewModel
 
@@ -88,79 +87,88 @@ struct ExportOptionsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ForEach(availableFormats) { format in
-                        Button {
-                            selectedFormat = format
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: selectedFormat == format ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selectedFormat == format ? Color.accentColor : .secondary)
-                                    .font(.title3)
-
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(format.title)
-                                        .font(.body.weight(.medium))
-                                        .foregroundStyle(.primary)
-                                    Text(format.subtitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+            VStack(spacing: 0) {
+                List {
+                    Section {
+                        ForEach(availableFormats) { format in
+                            Button {
+                                selectedFormat = format
+                            } label: {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(format.title)
+                                            .font(.body.weight(.medium))
+                                            .foregroundStyle(.primary)
+                                        Text(format.subtitle)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if selectedFormat == format {
+                                        Image(systemName: "checkmark")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Color.accentColor)
+                                    }
                                 }
-
-                                Spacer()
+                                .contentShape(Rectangle())
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                    } header: {
+                        Text("Choose Format")
                     }
-                } header: {
-                    Text("Format")
-                } footer: {
-                    if let targetItem {
-                        Text("Exporting: \(targetItem.displayTitle)")
-                    } else {
-                        Text("Exporting \(viewModel.passkeyCount) passkey(s) and \(viewModel.passwordCount) password(s).")
+
+                    if let localError {
+                        Section {
+                            Text(localError)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                        }
                     }
                 }
+                #if os(iOS)
+                .listStyle(.insetGrouped)
+                #endif
 
-                Section("Destination") {
+                HStack(spacing: 12) {
                     Button {
                         pendingAction = .saveToFiles
                         showingSupervisionAlert = true
                     } label: {
-                        Label("Save to Files…", systemImage: "folder.badge.plus")
+                        Label("Save to Files", systemImage: "folder")
                             .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
 
                     #if os(iOS)
                     Button {
                         pendingAction = .shareSheet
                         showingSupervisionAlert = true
                     } label: {
-                        Label("Share File…", systemImage: "square.and.arrow.up")
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
                     #else
                     if let artifact = try? viewModel.makeExportArtifact(for: targetItem, format: selectedFormat) {
                         ShareLink(
                             item: ShareableCredentialFile(data: artifact.data, filename: artifact.filename),
                             preview: SharePreview(artifact.filename, image: Image(systemName: "doc.text"))
                         ) {
-                            Label("Share File…", systemImage: "square.and.arrow.up")
+                            Label("Share", systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
                     }
                     #endif
                 }
-
-                if let localError {
-                    Section {
-                        Text(localError)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                    }
-                }
+                .padding(16)
+                .background(.bar)
             }
-            .formStyle(.grouped)
             .navigationTitle(targetItem == nil ? "Export Vault" : "Export Passkey")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -186,7 +194,7 @@ struct ExportOptionsSheet: View {
                 if isSinglePasskey {
                     Text("You are about to export a single synced passkey to your own filesystem. Rest assured: if this key were actually hardware-bound, you wouldn't be reading this dialog.")
                 } else if targetItem != nil {
-                    Text("You are about to export a single credential to your own filesystem. Handle the resulting file with the same care you give any backup.")
+                    Text("You are about to export a single credential to your own filesystem.")
                 } else {
                     Text("You are about to export your local vault to your own filesystem. Rest assured: if these keys were actually hardware-bound, you wouldn't be reading this dialog.")
                 }
@@ -217,8 +225,10 @@ struct ExportOptionsSheet: View {
             }
             #endif
         }
-        #if os(macOS)
-        .frame(minWidth: 460, minHeight: 380)
+        #if os(iOS)
+        .presentationDetents([.medium])
+        #else
+        .frame(minWidth: 440, minHeight: 340)
         #endif
     }
 

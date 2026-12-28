@@ -105,9 +105,6 @@ private struct RootContainerView: View {
             }
             #endif
         }
-        .sheet(item: $viewModel.activeImportSummary) { summary in
-            ImportSummarySheet(summary: summary)
-        }
         .alert(
             "Notice",
             isPresented: Binding(
