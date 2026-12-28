@@ -315,13 +315,13 @@ struct ItemDetailView: View {
 
                 LabeledContent("Algorithm") {
                     Text("\(inspection.algorithm.displayName) · \(inspection.coseLabel)")
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
 
                 LabeledContent("Backup Eligibility") {
                     Text("BE = 1 (Extractable)")
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }

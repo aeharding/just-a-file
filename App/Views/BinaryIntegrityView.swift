@@ -46,7 +46,25 @@ struct BinaryIntegrityView: View {
                 .animation(.easeInOut(duration: 0.22), value: isAuditing)
 
                 VStack(spacing: 0) {
-                    AuditRow(label: "Source Code", value: "Public on GitHub")
+                    Link(destination: AppConfiguration.sourceRepositoryURL) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("Source Code")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: true, vertical: false)
+                            Spacer(minLength: 8)
+                            HStack(spacing: 4) {
+                                Text("Public on GitHub")
+                                    .font(.subheadline.weight(.medium))
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption.weight(.semibold))
+                            }
+                            .foregroundStyle(Color.accentColor)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
                     Divider()
                     AuditRow(label: "Protocol", value: "Trust Me, Bro v1.0")
                     Divider()
@@ -125,7 +143,7 @@ private struct AuditRow: View {
                 .fixedSize(horizontal: true, vertical: false)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(.footnote, design: .monospaced).weight(.medium))
+                .font(.subheadline.weight(.medium))
                 .multilineTextAlignment(.trailing)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)

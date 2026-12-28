@@ -136,6 +136,19 @@ struct SettingsView: View {
                         Label("How Your Passkeys Actually Work", systemImage: "questionmark.circle")
                     }
 
+                    Link(destination: AppConfiguration.sourceRepositoryURL) {
+                        HStack {
+                            Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text("GitHub")
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+
                     LabeledContent("Encryption", value: "AES-256-GCM (Local)")
                     LabeledContent("Network Access", value: "None (Zero Networking)")
                     LabeledContent("Cloud Sync", value: "Disabled (Offline Only)")

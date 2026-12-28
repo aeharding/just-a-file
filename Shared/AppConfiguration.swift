@@ -2,6 +2,7 @@ import Foundation
 
 public enum AppConfiguration {
     public static let appDisplayName = "Just a File"
+    public static let sourceRepositoryURL = URL(string: "https://github.com/aeharding/just-a-file")!
     public static let exporterRPID = "justafile.app"
     public static let vaultFileName = "vault.jaf"
     public static let keychainService = "app.justafile.vault.masterkey"

@@ -276,7 +276,7 @@ struct VaultListView: View {
             Spacer()
 
             Text("Offline · AES-256-GCM · Zero Networking")
-                .font(.system(.caption2, design: .monospaced))
+                .font(.caption)
                 .foregroundStyle(.tertiary)
         }
         .padding(28)
@@ -475,7 +475,7 @@ private struct VaultItemRow: View {
             if let passkey = item.passkey, !classicVaultMode {
                 let curve = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8).algorithm.keyCurveName
                 Text(curve)
-                    .font(.system(.caption2, design: .monospaced).weight(.medium))
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)

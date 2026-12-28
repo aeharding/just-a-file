@@ -58,7 +58,7 @@ struct LockScreenView: View {
             Spacer()
 
             Text("AES-256-GCM · Local Only · Zero Networking")
-                .font(.system(.caption2, design: .monospaced))
+                .font(.caption)
                 .foregroundStyle(.tertiary)
         }
         .padding(32)

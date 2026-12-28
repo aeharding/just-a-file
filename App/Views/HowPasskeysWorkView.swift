@@ -88,7 +88,7 @@ private struct InfoSectionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(badge)
-                .font(.system(.caption, design: .monospaced).weight(.semibold))
+                .font(.caption2.weight(.semibold))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(badgeColor.opacity(0.15), in: Capsule())

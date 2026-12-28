@@ -293,7 +293,7 @@ private struct HandoffSinglePasskeyPicker: View {
                     if let passkey = item.passkey, !viewModel.classicVaultMode {
                         let curve = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8).algorithm.keyCurveName
                         Text(curve)
-                            .font(.system(.caption2, design: .monospaced))
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
                 }
