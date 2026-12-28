@@ -251,7 +251,7 @@ struct ItemDetailView: View {
             } header: {
                 Text("Passkey")
             } footer: {
-                Text("Relax—your extractable software key is safely hidden behind a creation date. Turn off Classic Vault Mode in Settings whenever you feel ready to handle a JSON file on your own.")
+                Text("Relax—your extractable software key is safely hidden behind a creation date, just as the FIDO Alliance intended. Turn off Classic Vault Mode in Settings whenever you feel ready to handle a JSON file on your own.")
             }
         } else {
             let inspection = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8)

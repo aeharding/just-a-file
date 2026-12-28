@@ -151,7 +151,7 @@ struct VaultListView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "eye.slash")
                                 .foregroundStyle(.secondary)
-                            Text("Classic Vault Mode is on. You are safe from your own keys.")
+                            Text("Classic Vault Mode is on. You are safe from your own keys—just as the FIDO Alliance intended.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                             Spacer()

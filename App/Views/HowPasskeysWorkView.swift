@@ -44,7 +44,7 @@ struct HowPasskeysWorkView: View {
                         badge: "CREDENTIAL EXCHANGE",
                         badgeColor: .secondary,
                         title: "The Mandatory Ceremonial Handoff",
-                        bodyText: "Many password managers won't let you export a single passkey to disk, apparently because saving a JSON file without supervision is too risky for adults. Instead, they offer an official system handoff that transfers the exact same private key bytes to another approved app. Good news: Just a File is an approved app."
+                        bodyText: "The FIDO Alliance designed Credential Exchange to transfer passkeys strictly app-to-app—apparently because saving a JSON file to your own disk without supervision is too risky for adults. The handoff still sends the exact same private key bytes to another approved app. Good news: Just a File is an approved app."
                     )
 
                     InfoSectionCard(
