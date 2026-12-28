@@ -130,13 +130,18 @@ struct HandoffExportSheet: View {
                     Button {
                         triggerDirectExport()
                     } label: {
-                        Label("Save / Share File", systemImage: "square.and.arrow.up")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
+                        HStack(spacing: 8) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.body.weight(.semibold))
+                            Text("Save / Share File")
+                                .font(.body.weight(.semibold))
+                        }
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(JAFPressButtonStyle())
                     .padding(16)
                 }
                 .background(.bar)

@@ -260,13 +260,18 @@ struct VaultListView: View {
             Button {
                 viewModel.generateTestPasskey()
             } label: {
-                Label("Generate Test Passkey", systemImage: "key.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: 250)
-                    .padding(.vertical, 5)
+                HStack(spacing: 8) {
+                    Image(systemName: "key.fill")
+                        .font(.body.weight(.semibold))
+                    Text("Generate Test Passkey")
+                        .font(.body.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: 260)
+                .frame(height: 50)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(JAFPressButtonStyle())
 
             Spacer()
 

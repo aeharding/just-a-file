@@ -41,13 +41,18 @@ struct LockScreenView: View {
                     await viewModel.unlock(using: credentialImportManager)
                 }
             } label: {
-                Label("Unlock with \(authAvailability.label)", systemImage: authAvailability.symbolName)
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: 260)
-                    .padding(.vertical, 6)
+                HStack(spacing: 8) {
+                    Image(systemName: authAvailability.symbolName)
+                        .font(.body.weight(.semibold))
+                    Text("Unlock with \(authAvailability.label)")
+                        .font(.body.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: 260)
+                .frame(height: 50)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(JAFPressButtonStyle())
             .disabled(viewModel.isAuthenticating)
 
             Spacer()

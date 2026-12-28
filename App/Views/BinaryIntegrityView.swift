@@ -39,12 +39,13 @@ struct BinaryIntegrityView: View {
                     dismiss()
                 } label: {
                     Text("I Trust You, Bro")
-                        .fontWeight(.semibold)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .frame(height: 50)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(JAFPressButtonStyle())
             }
             .padding(24)
             .frame(maxWidth: 520)

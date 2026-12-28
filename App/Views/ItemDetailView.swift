@@ -56,10 +56,11 @@ struct ItemDetailView: View {
         #if os(iOS)
         .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("")
         #else
         .listStyle(.inset)
-        #endif
         .navigationTitle(item.displayTitle)
+        #endif
         .onAppear {
             if !availableFormats.contains(selectedFormat), let first = availableFormats.first {
                 selectedFormat = first
@@ -144,7 +145,7 @@ struct ItemDetailView: View {
 
     private var headerSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.displayTitle)
                         .font(.title2.weight(.bold))
@@ -168,12 +169,18 @@ struct ItemDetailView: View {
                         Button {
                             triggerDirectExport()
                         } label: {
-                            Label("Export This Single Passkey", systemImage: "square.and.arrow.up")
-                                .font(.body.weight(.semibold))
-                                .frame(maxWidth: .infinity)
+                            HStack(spacing: 8) {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.body.weight(.semibold))
+                                Text("Export This Single Passkey")
+                                    .font(.body.weight(.semibold))
+                            }
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                        .buttonStyle(JAFPressButtonStyle())
 
                         Button {
                             viewModel.copyToClipboard(inspection.privateKeyPEM, label: "private key")
@@ -183,28 +190,43 @@ struct ItemDetailView: View {
                                 withAnimation(.snappy) { copiedKeyRecently = false }
                             }
                         } label: {
-                            Label(
-                                copiedKeyRecently ? "Copied Private Key" : "Copy Private Key",
-                                systemImage: copiedKeyRecently ? "checkmark" : "doc.on.doc"
-                            )
+                            HStack(spacing: 8) {
+                                Image(systemName: copiedKeyRecently ? "checkmark" : "doc.on.doc")
+                                    .font(.subheadline.weight(.semibold))
+                                Text(copiedKeyRecently ? "Copied Private Key" : "Copy Private Key")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                            .background(JAFTheme.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(JAFTheme.hairline, lineWidth: 1)
+                            )
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.regular)
+                        .buttonStyle(JAFPressButtonStyle())
                     }
                 } else if !item.hasPasskey && !viewModel.classicVaultMode {
                     Button {
                         triggerDirectExport()
                     } label: {
-                        Label("Export as File", systemImage: "square.and.arrow.up")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 8) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.body.weight(.semibold))
+                            Text("Export as File")
+                                .font(.body.weight(.semibold))
+                        }
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(JAFPressButtonStyle())
                 }
             }
-            .padding(.vertical, 6)
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            .listRowBackground(Color.clear)
         }
     }
 
