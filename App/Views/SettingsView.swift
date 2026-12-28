@@ -15,11 +15,32 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Classic Vault Mode", isOn: $viewModel.classicVaultMode)
+                    Toggle(isOn: $viewModel.classicVaultMode) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Classic Vault Mode")
+                            Text("Hides your private keys, disables file export, and shows only a creation date.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    NavigationLink {
+                        BinaryIntegrityView {
+                            viewModel.showToast("Thank you for your blind faith.")
+                        }
+                    } label: {
+                        HStack {
+                            Label("Verify Binary Integrity", systemImage: "checkmark.seal")
+                            Spacer()
+                            Text("Verified*")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.green)
+                        }
+                    }
                 } header: {
-                    Text("Comfort & Supervision")
+                    Text("Copium")
                 } footer: {
-                    Text("Hides your private keys, disables file export, and displays only a creation date so you feel safe, supervised, and right at home.")
+                    Text("Everything you need to feel safe, supervised, and right at home.")
                 }
 
                 Section {
@@ -110,35 +131,17 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        BinaryIntegrityView {
-                            viewModel.showToast("Thank you for your blind faith.")
-                        }
-                    } label: {
-                        HStack {
-                            Label("Verify Binary Integrity", systemImage: "checkmark.seal")
-                            Spacer()
-                            Text("Verified*")
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.green)
-                        }
-                    }
-
-                    NavigationLink {
                         HowPasskeysWorkView(embeddedInNavigationStack: true)
                     } label: {
                         Label("How Your Passkeys Actually Work", systemImage: "questionmark.circle")
                     }
-                } header: {
-                    Text("Transparency")
-                }
 
-                Section {
                     LabeledContent("Encryption", value: "AES-256-GCM (Local)")
                     LabeledContent("Network Access", value: "None (Zero Networking)")
                     LabeledContent("Cloud Sync", value: "Disabled (Offline Only)")
                     LabeledContent("Version", value: appVersionString)
                 } header: {
-                    Text("Architecture")
+                    Text("Reality")
                 }
             }
             .formStyle(.grouped)
