@@ -165,14 +165,16 @@ struct VaultListView: View {
 
                 if showFilterBar {
                     Section {
+                        EmptyView()
+                    } header: {
                         Picker("Filter", selection: $viewModel.selectedFilter) {
                             Text("Passkeys (\(viewModel.passkeyCount))").tag(VaultFilter.passkeys)
                             Text("Passwords (\(viewModel.passwordCount))").tag(VaultFilter.passwords)
                             Text("All (\(viewModel.database.items.count))").tag(VaultFilter.all)
                         }
                         .pickerStyle(.segmented)
+                        .textCase(nil)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                        .listRowBackground(Color.clear)
                     }
                 }
 

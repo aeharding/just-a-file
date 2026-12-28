@@ -145,20 +145,23 @@ struct ItemDetailView: View {
 
     private var headerSection: some View {
         Section {
+            EmptyView()
+        } header: {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.displayTitle)
                         .font(.title2.weight(.bold))
+                        .foregroundStyle(JAFTheme.textPrimary)
 
                     let formattedDate = Self.createdDateFormatter.string(from: item.passkey?.createdAt ?? item.createdAt)
                     if item.hasPasskey && !viewModel.classicVaultMode {
                         Text("Created \(formattedDate) · Exportable software passkey")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(JAFTheme.textSecondary)
                     } else {
                         Text("Created \(formattedDate)")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(JAFTheme.textSecondary)
                     }
                 }
 
@@ -196,7 +199,7 @@ struct ItemDetailView: View {
                                 Text(copiedKeyRecently ? "Copied Private Key" : "Copy Private Key")
                                     .font(.subheadline.weight(.semibold))
                             }
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(JAFTheme.textPrimary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 46)
                             .background(JAFTheme.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -225,8 +228,8 @@ struct ItemDetailView: View {
                     .buttonStyle(JAFPressButtonStyle())
                 }
             }
-            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-            .listRowBackground(Color.clear)
+            .textCase(nil)
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 4, trailing: 0))
         }
     }
 

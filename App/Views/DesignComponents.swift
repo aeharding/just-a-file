@@ -39,6 +39,22 @@ enum JAFTheme {
     static var hairline: Color {
         Color.primary.opacity(0.08)
     }
+
+    static var textPrimary: Color {
+        #if os(iOS)
+        Color(uiColor: .label)
+        #else
+        Color(nsColor: .labelColor)
+        #endif
+    }
+
+    static var textSecondary: Color {
+        #if os(iOS)
+        Color(uiColor: .secondaryLabel)
+        #else
+        Color(nsColor: .secondaryLabelColor)
+        #endif
+    }
 }
 
 struct JAFPressButtonStyle: ButtonStyle {
