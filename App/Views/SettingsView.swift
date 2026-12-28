@@ -3,11 +3,13 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var viewModel: VaultViewModel
-    let onRequestVaultExport: () -> Void
+    let onRequestVaultExport: (CredentialExportFormat) -> Void
     let onRequestJSONImport: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.credentialExportManager) private var credentialExportManager
+
+    @State private var showingClearConfirm = false
 
     var body: some View {
         NavigationStack {
@@ -21,12 +23,6 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Auto-Lock Vault", selection: $viewModel.autoLockTimeout) {
-                        ForEach(AutoLockTimeout.allCases) { option in
-                            Text(option.label).tag(option)
-                        }
-                    }
-
                     HStack {
                         Text("AutoFill Credential Provider")
                         Spacer()
@@ -40,42 +36,66 @@ struct SettingsView: View {
                         Label("Sync AutoFill Identities", systemImage: "arrow.triangle.2.circlepath")
                     }
 
-                    Button {
-                        dismiss()
-                        viewModel.lock()
-                    } label: {
-                        Label("Lock Vault Now", systemImage: "lock.fill")
+                    Picker("Auto-Lock Local Data", selection: $viewModel.autoLockTimeout) {
+                        ForEach(AutoLockTimeout.allCases) { option in
+                            Text(option.label).tag(option)
+                        }
+                    }
+
+                    if !viewModel.database.items.isEmpty {
+                        Button {
+                            dismiss()
+                            viewModel.lock()
+                        } label: {
+                            Label("Lock Now", systemImage: "lock.fill")
+                        }
+
+                        Button(role: .destructive) {
+                            showingClearConfirm = true
+                        } label: {
+                            Label("Clear Local Data", systemImage: "trash")
+                        }
                     }
                 } header: {
-                    Text("Security & AutoFill")
+                    Text("Local Storage & AutoFill")
                 } footer: {
-                    Text("Enable Just a File under System Settings → AutoFill & Passwords to sign in with saved passkeys and passwords.")
+                    Text("Credential Exchange handoffs stay in memory and are never saved locally unless you choose to keep them for AutoFill.")
                 }
 
                 Section {
-                    Button {
-                        onRequestVaultExport()
-                    } label: {
-                        Label("Export Whole Vault to File…", systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(viewModel.database.items.isEmpty)
-
-                    Button {
-                        Task {
-                            await viewModel.exportViaCXP(
-                                items: viewModel.database.items,
-                                exportManager: credentialExportManager
-                            )
+                    if !viewModel.database.items.isEmpty {
+                        Menu {
+                            Button("Standard FIDO CXF (.json)") {
+                                onRequestVaultExport(.cxfJSON)
+                            }
+                            Button("Vault-Compatible JSON (.json)") {
+                                onRequestVaultExport(.vaultCompatibleJSON)
+                            }
+                            if viewModel.passkeyCount > 0 {
+                                Button("PKCS#8 Private Keys (.pem)") {
+                                    onRequestVaultExport(.pkcs8PEM)
+                                }
+                            }
+                        } label: {
+                            Label("Export Local Items to File…", systemImage: "square.and.arrow.up")
                         }
-                    } label: {
-                        Label("Transfer Vault to Another App (CXP)…", systemImage: "arrow.left.arrow.right")
+
+                        Button {
+                            Task {
+                                await viewModel.exportViaCXP(
+                                    items: viewModel.database.items,
+                                    exportManager: credentialExportManager
+                                )
+                            }
+                        } label: {
+                            Label("Transfer to Another App (CXP)…", systemImage: "arrow.left.arrow.right")
+                        }
                     }
-                    .disabled(viewModel.database.items.isEmpty)
 
                     Button {
                         onRequestJSONImport()
                     } label: {
-                        Label("Import JSON File…", systemImage: "square.and.arrow.down")
+                        Label("Import .json File…", systemImage: "square.and.arrow.down")
                     }
 
                     Button {
@@ -85,7 +105,7 @@ struct SettingsView: View {
                         Label("Generate Test Passkey", systemImage: "key.fill")
                     }
                 } header: {
-                    Text("Credential Exchange & Files")
+                    Text("Exchange & Testing")
                 }
 
                 Section {
@@ -110,7 +130,7 @@ struct SettingsView: View {
                     LabeledContent("Cloud Sync", value: "Disabled (Offline Only)")
                     LabeledContent("Version", value: appVersionString)
                 } header: {
-                    Text("Vault Architecture")
+                    Text("Architecture")
                 }
             }
             .formStyle(.grouped)
@@ -122,6 +142,19 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+            .confirmationDialog(
+                "Clear Local Data?",
+                isPresented: $showingClearConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Clear All Local Items", role: .destructive) {
+                    viewModel.clearLocalVault()
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Removes all locally stored passkeys and passwords from this device and clears AutoFill.")
             }
             .task {
                 await viewModel.refreshAutoFillStatus()

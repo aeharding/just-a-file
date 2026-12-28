@@ -10,38 +10,30 @@ struct LockScreenView: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 28) {
             Spacer()
 
-            VStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(Color.secondary.opacity(0.12))
-                        .frame(width: 88, height: 88)
-                    Image(systemName: "doc.text.fill")
-                        .font(.system(size: 38, weight: .regular))
-                        .foregroundStyle(.primary)
+            VStack(spacing: 16) {
+                DocumentMarkView(size: 84)
+
+                VStack(spacing: 4) {
+                    Text("Just a File")
+                        .font(.title.weight(.bold))
+
+                    Text("Offline Passkey Vault & Export")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-
-                Text("Just a File")
-                    .font(.largeTitle.weight(.bold))
-
-                Text("Offline Passkey Vault & Export")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
 
             if viewModel.pendingImportToken != nil {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.down.doc.fill")
-                        .foregroundStyle(Color.accentColor)
-                    Text("Incoming Credential Exchange handoff waiting for unlock.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                Label("Credential handoff ready after unlock", systemImage: "arrow.down.doc.fill")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(JAFTheme.cardBackground, in: Capsule())
+                    .overlay(Capsule().stroke(JAFTheme.hairline, lineWidth: 1))
             }
 
             Button {
@@ -49,30 +41,24 @@ struct LockScreenView: View {
                     await viewModel.unlock(using: credentialImportManager)
                 }
             } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: authAvailability.symbolName)
-                    Text("Unlock with \(authAvailability.label)")
-                        .fontWeight(.semibold)
-                }
-                .frame(minWidth: 230)
-                .padding(.vertical, 6)
+                Label("Unlock with \(authAvailability.label)", systemImage: authAvailability.symbolName)
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: 260)
+                    .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(viewModel.isAuthenticating)
 
-            VStack(spacing: 4) {
-                Text("Encrypted locally with AES-256-GCM.")
-                Text("Zero networking. Zero cloud sync. Zero accounts.")
-            }
-            .font(.caption)
-            .foregroundStyle(.tertiary)
-            .multilineTextAlignment(.center)
-
             Spacer()
+
+            Text("AES-256-GCM · Local Only · Zero Networking")
+                .font(.system(.caption2, design: .monospaced))
+                .foregroundStyle(.tertiary)
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(JAFTheme.surfaceBackground.ignoresSafeArea())
         .task {
             if !viewModel.isUnlocked {
                 await viewModel.unlock(using: credentialImportManager)

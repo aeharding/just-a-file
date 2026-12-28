@@ -105,6 +105,9 @@ private struct RootContainerView: View {
             }
             #endif
         }
+        .sheet(item: $viewModel.activeHandoff) { handoff in
+            HandoffExportSheet(handoff: handoff, viewModel: viewModel)
+        }
         .alert(
             "Notice",
             isPresented: Binding(

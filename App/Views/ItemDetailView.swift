@@ -4,14 +4,19 @@ import SwiftUI
 struct ItemDetailView: View {
     let item: VaultItem
     @Bindable var viewModel: VaultViewModel
+    var isEphemeralHandoffItem: Bool = false
+    var onEphemeralExportFinished: (() -> Void)? = nil
 
     @Environment(\.credentialExportManager) private var credentialExportManager
     @Environment(\.dismiss) private var dismiss
 
-    @State private var showingExportSheet = false
-    @State private var showingDeleteConfirm = false
+    @State private var selectedFormat: CredentialExportFormat = .cxfJSON
+    @State private var copiedKeyRecently = false
     @State private var revealPassword = false
-    @State private var showPrivateKeyBase64URL = false
+    @State private var showingDeleteConfirm = false
+    @State private var shareItem: ShareURLItem?
+    @State private var exportArtifact: ExportArtifact?
+    @State private var showingFileExporter = false
 
     private static let createdDateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -19,6 +24,14 @@ struct ItemDetailView: View {
         f.timeStyle = .none
         return f
     }()
+
+    private var availableFormats: [CredentialExportFormat] {
+        item.hasPasskey ? CredentialExportFormat.allCases : [.cxfJSON, .vaultCompatibleJSON]
+    }
+
+    private var liveArtifact: ExportArtifact? {
+        try? viewModel.makeExportArtifact(for: item, format: selectedFormat)
+    }
 
     var body: some View {
         List {
@@ -47,23 +60,36 @@ struct ItemDetailView: View {
         .listStyle(.inset)
         #endif
         .navigationTitle(item.displayTitle)
+        .onAppear {
+            if !availableFormats.contains(selectedFormat), let first = availableFormats.first {
+                selectedFormat = first
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    if !viewModel.classicVaultMode {
+                    if isEphemeralHandoffItem {
                         Button {
-                            Task {
-                                await viewModel.exportViaCXP(items: [item], exportManager: credentialExportManager)
-                            }
+                            viewModel.saveSingleItemToLocalVault(item)
                         } label: {
-                            Label("Transfer to Another App (CXP)", systemImage: "arrow.left.arrow.right")
+                            Label("Keep in Just a File (for AutoFill)", systemImage: "internaldrive")
                         }
-                        Divider()
-                    }
-                    Button(role: .destructive) {
-                        showingDeleteConfirm = true
-                    } label: {
-                        Label("Delete Credential", systemImage: "trash")
+                    } else {
+                        if !viewModel.classicVaultMode {
+                            Button {
+                                Task {
+                                    await viewModel.exportViaCXP(items: [item], exportManager: credentialExportManager)
+                                }
+                            } label: {
+                                Label("Transfer to Another App (CXP)", systemImage: "arrow.left.arrow.right")
+                            }
+                            Divider()
+                        }
+                        Button(role: .destructive) {
+                            showingDeleteConfirm = true
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -81,10 +107,36 @@ struct ItemDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes \"\(item.displayTitle)\" from your local vault.")
+            Text("This removes \"\(item.displayTitle)\" from this device.")
         }
-        .sheet(isPresented: $showingExportSheet) {
-            ExportOptionsSheet(targetItem: item, viewModel: viewModel)
+        #if os(iOS)
+        .sheet(item: $shareItem) { file in
+            ActivityShareSheet(url: file.url) { completed in
+                if completed {
+                    viewModel.showToast("Exported \(file.url.lastPathComponent).")
+                    if isEphemeralHandoffItem {
+                        onEphemeralExportFinished?()
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        #endif
+        .fileExporter(
+            isPresented: $showingFileExporter,
+            document: exportArtifact.map { CredentialFileDocument(data: $0.data) },
+            contentType: exportArtifact?.contentType ?? .json,
+            defaultFilename: exportArtifact?.filename ?? "just-a-file.json"
+        ) { result in
+            switch result {
+            case .success:
+                viewModel.showToast("Saved \(exportArtifact?.filename ?? "file").")
+                if isEphemeralHandoffItem {
+                    onEphemeralExportFinished?()
+                }
+            case .failure(let error):
+                viewModel.errorBannerMessage = error.localizedDescription
+            }
         }
     }
 
@@ -114,10 +166,10 @@ struct ItemDetailView: View {
 
                     VStack(spacing: 10) {
                         Button {
-                            showingExportSheet = true
+                            triggerDirectExport()
                         } label: {
                             Label("Export This Single Passkey", systemImage: "square.and.arrow.up")
-                                .fontWeight(.semibold)
+                                .font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -125,18 +177,27 @@ struct ItemDetailView: View {
 
                         Button {
                             viewModel.copyToClipboard(inspection.privateKeyPEM, label: "private key")
+                            withAnimation(.snappy) { copiedKeyRecently = true }
+                            Task {
+                                try? await Task.sleep(for: .seconds(1.8))
+                                withAnimation(.snappy) { copiedKeyRecently = false }
+                            }
                         } label: {
-                            Label("Copy Private Key", systemImage: "doc.on.doc")
-                                .frame(maxWidth: .infinity)
+                            Label(
+                                copiedKeyRecently ? "Copied Private Key" : "Copy Private Key",
+                                systemImage: copiedKeyRecently ? "checkmark" : "doc.on.doc"
+                            )
+                            .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.regular)
                     }
                 } else if !item.hasPasskey && !viewModel.classicVaultMode {
                     Button {
-                        showingExportSheet = true
+                        triggerDirectExport()
                     } label: {
-                        Label("Export to File…", systemImage: "square.and.arrow.up")
+                        Label("Export as File", systemImage: "square.and.arrow.up")
+                            .font(.body.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -147,7 +208,7 @@ struct ItemDetailView: View {
         }
     }
 
-    // MARK: - Passkey Metadata & Raw Private Key
+    // MARK: - Live File Preview & WebAuthn Metadata
 
     @ViewBuilder
     private func passkeySections(_ passkey: VaultPasskey) -> some View {
@@ -164,7 +225,48 @@ struct ItemDetailView: View {
             let credID = passkey.credentialID.base64URLEncodedString
             let userHandle = passkey.userHandle.base64URLEncodedString
 
-            Section("Passkey Metadata") {
+            Section {
+                Picker("Export Format", selection: $selectedFormat) {
+                    Text("CXF .json").tag(CredentialExportFormat.cxfJSON)
+                    Text("PKCS#8 .pem").tag(CredentialExportFormat.pkcs8PEM)
+                    Text("Vault .json").tag(CredentialExportFormat.vaultCompatibleJSON)
+                }
+                .pickerStyle(.segmented)
+
+                if let artifact = liveArtifact,
+                   let preview = String(data: artifact.data, encoding: .utf8) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(artifact.filename)
+                                .font(.system(.caption2, design: .monospaced).weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            Spacer()
+                            Text(ByteCountFormatter.string(fromByteCount: Int64(artifact.data.count), countStyle: .file))
+                                .font(.system(.caption2, design: .monospaced))
+                                .foregroundStyle(.tertiary)
+                        }
+
+                        ScrollView([.horizontal, .vertical]) {
+                            Text(preview.trimmingCharacters(in: .whitespacesAndNewlines))
+                                .font(.system(.caption2, design: .monospaced))
+                                .foregroundStyle(JAFTheme.codeText)
+                                .textSelection(.enabled)
+                                .padding(12)
+                        }
+                        .frame(maxHeight: 200)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(JAFTheme.codeBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .padding(.vertical, 2)
+                }
+            } header: {
+                Text("File Preview")
+            } footer: {
+                Text("Tapping Export This Single Passkey exports this exact file.")
+            }
+
+            Section("WebAuthn Metadata") {
                 CopyableFieldRow(label: "Relying Party (rpId)", value: passkey.relyingPartyIdentifier, monospace: true) {
                     viewModel.copyToClipboard(passkey.relyingPartyIdentifier, label: "rpId")
                 }
@@ -182,32 +284,16 @@ struct ItemDetailView: View {
                 }
 
                 LabeledContent("Algorithm") {
-                    Text("\(inspection.algorithm.displayName)")
-                        .font(.system(.footnote, design: .monospaced))
+                    Text("\(inspection.algorithm.displayName) · \(inspection.coseLabel)")
+                        .font(.system(.caption, design: .monospaced))
                         .foregroundStyle(.secondary)
                 }
-            }
 
-            Section {
-                Picker("Encoding", selection: $showPrivateKeyBase64URL) {
-                    Text("PEM").tag(false)
-                    Text("Base64URL").tag(true)
+                LabeledContent("Backup Eligibility") {
+                    Text("BE = 1 (Extractable)")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
                 }
-                .pickerStyle(.segmented)
-
-                let rawKeyText = showPrivateKeyBase64URL
-                    ? inspection.privateKeyBase64URL
-                    : inspection.privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines)
-
-                Text(rawKeyText)
-                    .font(.system(.caption2, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 2)
-            } header: {
-                Text("Private Key (PKCS#8)")
-            } footer: {
-                Text("BE = 1 (extractable software key). Tap any row above to copy.")
             }
         }
     }
@@ -243,6 +329,23 @@ struct ItemDetailView: View {
                 .controlSize(.small)
             }
             .padding(.vertical, 2)
+        }
+    }
+
+    // MARK: - Direct Export
+
+    private func triggerDirectExport() {
+        do {
+            let artifact = try viewModel.makeExportArtifact(for: item, format: selectedFormat)
+            exportArtifact = artifact
+            #if os(iOS)
+            let url = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+            shareItem = ShareURLItem(url: url)
+            #else
+            showingFileExporter = true
+            #endif
+        } catch {
+            viewModel.errorBannerMessage = error.localizedDescription
         }
     }
 }

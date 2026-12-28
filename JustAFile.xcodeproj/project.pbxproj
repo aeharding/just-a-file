@@ -17,6 +17,7 @@
 		249AE4D20304F3B9F16615E5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765019E4F618E620B0FF8F0A /* SettingsView.swift */; };
 		293F9A31B67414363AFE06AA /* ExportFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118CFC245933696D16C7A698 /* ExportFormatter.swift */; };
 		2F923F1C16006AA35DFC7B93 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
+		307949A4CEDF111447409DA0 /* DesignComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 632C04B0A810BBFACEF945AF /* DesignComponents.swift */; };
 		3CAA143EC2183C980A11C1B9 /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
 		3DC8A17AFA59338EE7F66E70 /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
 		3E993DB40FE3848B5AA56230 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
@@ -25,6 +26,7 @@
 		4C3C418D2CF17614C0F75540 /* KeychainMasterKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */; };
 		536E0826AF08FA50E481C3A0 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B3A5207A6112F729D89F48 /* AppConfiguration.swift */; };
 		53E2D9746EE947C9523B6A8E /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */; };
+		568C6765976FF585F0DC02A5 /* HandoffExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9AF82E2902E219F8370444B /* HandoffExportSheet.swift */; };
 		5E5B00DE70E86EF09539F0DA /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A522A49882DCB7507A619 /* VaultModels.swift */; };
 		628090B88B34D4659367A440 /* Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3205FDCED56526739F1F8E /* Base64URL.swift */; };
 		62CA8B562C390F7B01C8279E /* CBOREncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76D4FAB130946B049D82A060 /* CBOREncoder.swift */; };
@@ -50,7 +52,6 @@
 		E5BC7EF22E1F6F0DAAA61FDD /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
 		E9A43DDDA87B0FBD3CA035E8 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
 		ED69CA6AC5408FA44AA3EB64 /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
-		EFCFC9336AEC68104AC85150 /* ExportFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C35178901724088B70EF7D8 /* ExportFlowViews.swift */; };
 		F11C4A04014F05BFD1F682D6 /* WebAuthnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF5E51487FF43110C3B284 /* WebAuthnEngine.swift */; };
 		F7EA4DA29AF35D4CE5AC878B /* CXFMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */; };
 		F9259525733AD0D86FB6306C /* VaultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4969FF7A36A69319E212FCB /* VaultViewModel.swift */; };
@@ -95,6 +96,7 @@
 		5693E5519666A68C6620BA79 /* HowPasskeysWorkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HowPasskeysWorkView.swift; sourceTree = "<group>"; };
 		5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
 		5E6A522A49882DCB7507A619 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
+		632C04B0A810BBFACEF945AF /* DesignComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignComponents.swift; sourceTree = "<group>"; };
 		64DC09350B5818BEE1E1D24D /* BinaryIntegrityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryIntegrityView.swift; sourceTree = "<group>"; };
 		687450E54B8E9175951AF170 /* JustAFile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = JustAFile.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		69CE966A93C4CF5B0A6176DD /* JustAFileTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JustAFileTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -102,12 +104,12 @@
 		720AFD904BC513756D5306C1 /* VaultListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultListView.swift; sourceTree = "<group>"; };
 		765019E4F618E620B0FF8F0A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		76D4FAB130946B049D82A060 /* CBOREncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBOREncoder.swift; sourceTree = "<group>"; };
-		7C35178901724088B70EF7D8 /* ExportFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlowViews.swift; sourceTree = "<group>"; };
 		82525A866ABC0BC238B9BDDB /* AddCredentialSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCredentialSheet.swift; sourceTree = "<group>"; };
 		91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPickerView.swift; sourceTree = "<group>"; };
 		92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMasterKey.swift; sourceTree = "<group>"; };
 		94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
 		A71B21A8B4EF867F868E0A35 /* JustAFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustAFileTests.swift; sourceTree = "<group>"; };
+		A9AF82E2902E219F8370444B /* HandoffExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffExportSheet.swift; sourceTree = "<group>"; };
 		AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CXFMapper.swift; sourceTree = "<group>"; };
 		AE3205FDCED56526739F1F8E /* Base64URL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64URL.swift; sourceTree = "<group>"; };
 		B79137E6B09587EB524088BC /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
@@ -143,7 +145,8 @@
 			children = (
 				82525A866ABC0BC238B9BDDB /* AddCredentialSheet.swift */,
 				64DC09350B5818BEE1E1D24D /* BinaryIntegrityView.swift */,
-				7C35178901724088B70EF7D8 /* ExportFlowViews.swift */,
+				632C04B0A810BBFACEF945AF /* DesignComponents.swift */,
+				A9AF82E2902E219F8370444B /* HandoffExportSheet.swift */,
 				5693E5519666A68C6620BA79 /* HowPasskeysWorkView.swift */,
 				13FB22705136FF633EBF5807 /* ItemDetailView.swift */,
 				94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */,
@@ -367,9 +370,10 @@
 				FEA3E4095F620C34CB33F36D /* CBOREncoder.swift in Sources */,
 				72AD8FFD68EB796D4A2F850C /* CXFMapper.swift in Sources */,
 				ED69CA6AC5408FA44AA3EB64 /* CredentialStoreSync.swift in Sources */,
+				307949A4CEDF111447409DA0 /* DesignComponents.swift in Sources */,
 				7FA8DE17EEDA3DF5D613B133 /* EncryptedVaultStore.swift in Sources */,
-				EFCFC9336AEC68104AC85150 /* ExportFlowViews.swift in Sources */,
 				81AD5B9DEF839AC7FA2E5135 /* ExportFormatter.swift in Sources */,
+				568C6765976FF585F0DC02A5 /* HandoffExportSheet.swift in Sources */,
 				E3D3DE45697B5C5D1529DF7C /* HowPasskeysWorkView.swift in Sources */,
 				65836C717360BA52BBB5CE42 /* ItemDetailView.swift in Sources */,
 				FDD0437250E17AC8BC0770EC /* JustAFileApp.swift in Sources */,

@@ -21,9 +21,8 @@ No login, demo account, or internet connection is required to review any feature
 
 ### 2. Inspect Passkey Metadata & Test Single-Item Export
 1. Select the newly generated **Demo Passkey**.
-2. Inspect the displayed WebAuthn metadata (`rpId`, `credentialId`, `userHandle`, algorithm/curve, public key fingerprint, and PKCS#8 private key).
-3. Tap **Copy Private Key** or **Export This Single Passkey**.
-4. Choose any of the three formats (`Standard FIDO CXF (.json)`, `PKCS#8 Private Key (.pem)`, or `Vault-Compatible JSON (.json)`), tap **Export This Single Passkey**, confirm the dialog, and save to Files or share via the Share Sheet.
+2. Inspect the displayed WebAuthn metadata (`rpId`, `credentialId`, `userHandle`, algorithm/curve) and live file preview (`CXF .json`, `PKCS#8 .pem`, or `Vault .json`).
+3. Tap **Copy Private Key** or **Export This Single Passkey** to save or share via the native Share Sheet / Files picker.
 
 ### 3. Test Classic Vault Mode & Info Screens
 1. Tap the **`?`** button in the navigation bar to view **How Your Passkeys Actually Work**.
@@ -37,8 +36,8 @@ No login, demo account, or internet connection is required to review any feature
 3. In Safari or any app login field, choose **Just a File** from AutoFill to fill a saved password, sign in with a passkey, or register a new passkey.
 
 ### 5. Test Bidirectional Credential Exchange (CXP)
-- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, prompts for biometric/passcode unlock if locked, imports the `ASExportedCredentialData` payload via `ASCredentialImportManager`, and displays an import summary.
-- **Export:** From Settings or the `+` menu (or any item detail view), choose **Transfer Vault to Another App (CXP)** to invoke `ASCredentialExportManager.requestExport()` and transfer credentials to another CXP-compatible credential manager.
+- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, receives the `ASExportedCredentialData` payload via `ASCredentialImportManager` in memory, and presents a single-screen export sheet where the user can immediately save/share the file (leaving nothing behind on disk), export a single passkey, or tap **Keep in Just a File (for AutoFill)** to store the credentials in the local AES-256-GCM encrypted vault.
+- **Export:** From Settings or the Export button (or any item's `…` menu), choose **Transfer to Another App (CXP)** to invoke `ASCredentialExportManager.requestExport()` and transfer locally stored credentials to another CXP-compatible credential manager.
 
 ## Encryption & Networking Declaration
 

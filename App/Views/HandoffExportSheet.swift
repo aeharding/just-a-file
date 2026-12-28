@@ -1,0 +1,265 @@
+import SwiftUI
+
+struct PendingHandoff: Identifiable, Sendable {
+    let id = UUID()
+    let items: [VaultItem]
+    let sourceLabel: String
+
+    var passkeyItems: [VaultItem] {
+        items
+            .filter(\.hasPasskey)
+            .sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
+    }
+
+    var passkeyCount: Int { items.filter(\.hasPasskey).count }
+    var passwordCount: Int { items.filter(\.hasPassword).count }
+
+    var summaryHeadline: String {
+        if passkeyCount > 0 && passwordCount > 0 {
+            return "\(passkeyCount) \(passkeyCount == 1 ? "Passkey" : "Passkeys") · \(passwordCount) \(passwordCount == 1 ? "Password" : "Passwords")"
+        } else if passkeyCount > 0 {
+            return passkeyCount == 1 ? "1 Passkey Ready" : "\(passkeyCount) Passkeys Ready"
+        } else {
+            return passwordCount == 1 ? "1 Password Ready" : "\(passwordCount) Passwords Ready"
+        }
+    }
+}
+
+struct HandoffExportSheet: View {
+    let handoff: PendingHandoff
+    @Bindable var viewModel: VaultViewModel
+
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedFormat: CredentialExportFormat = .cxfJSON
+    @State private var shareItem: ShareURLItem?
+    @State private var exportArtifact: ExportArtifact?
+    @State private var showingFileExporter = false
+    @State private var localError: String?
+
+    private var availableFormats: [CredentialExportFormat] {
+        handoff.passkeyCount > 0 ? CredentialExportFormat.allCases : [.cxfJSON, .vaultCompatibleJSON]
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                List {
+                    Section {
+                        HStack(spacing: 14) {
+                            DocumentMarkView(size: 52)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(handoff.summaryHeadline)
+                                    .font(.headline)
+                                Text("Received in memory. Nothing saved locally unless you choose to keep it.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+
+                    Section("File Format") {
+                        ForEach(availableFormats) { format in
+                            Button {
+                                selectedFormat = format
+                            } label: {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(format.title)
+                                            .font(.body.weight(.medium))
+                                            .foregroundStyle(.primary)
+                                        Text(format.subtitle)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if selectedFormat == format {
+                                        Image(systemName: "checkmark")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Color.accentColor)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Section {
+                        if !handoff.passkeyItems.isEmpty {
+                            NavigationLink {
+                                HandoffSinglePasskeyPicker(
+                                    passkeys: handoff.passkeyItems,
+                                    viewModel: viewModel,
+                                    onDone: { dismissHandoff() }
+                                )
+                            } label: {
+                                Label(
+                                    "Export One Passkey (\(handoff.passkeyCount))",
+                                    systemImage: "person.badge.key"
+                                )
+                            }
+                        }
+
+                        Button {
+                            viewModel.saveHandoffToLocalVault(handoff)
+                            dismissHandoff()
+                        } label: {
+                            Label("Keep in Just a File (for AutoFill)", systemImage: "internaldrive")
+                        }
+                    } footer: {
+                        Text("Closing this screen or finishing your file export clears this handoff from memory.")
+                    }
+
+                    if let localError {
+                        Section {
+                            Text(localError)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                        }
+                    }
+                }
+                #if os(iOS)
+                .listStyle(.insetGrouped)
+                #endif
+
+                VStack(spacing: 0) {
+                    Divider()
+                    Button {
+                        triggerDirectExport()
+                    } label: {
+                        Label("Save / Share File", systemImage: "square.and.arrow.up")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .padding(16)
+                }
+                .background(.bar)
+            }
+            .navigationTitle("Export Handoff")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismissHandoff()
+                    }
+                }
+            }
+            .onAppear {
+                if !availableFormats.contains(selectedFormat), let first = availableFormats.first {
+                    selectedFormat = first
+                }
+            }
+            #if os(iOS)
+            .sheet(item: $shareItem) { item in
+                ActivityShareSheet(url: item.url) { completed in
+                    if completed {
+                        viewModel.showToast("Exported \(item.url.lastPathComponent).")
+                        dismissHandoff()
+                    }
+                }
+                .presentationDetents([.medium, .large])
+            }
+            #endif
+            .fileExporter(
+                isPresented: $showingFileExporter,
+                document: exportArtifact.map { CredentialFileDocument(data: $0.data) },
+                contentType: exportArtifact?.contentType ?? .json,
+                defaultFilename: exportArtifact?.filename ?? "just-a-file.json"
+            ) { result in
+                switch result {
+                case .success:
+                    viewModel.showToast("Saved \(exportArtifact?.filename ?? "file").")
+                    dismissHandoff()
+                case .failure(let error):
+                    localError = error.localizedDescription
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 460, minHeight: 460)
+        #endif
+    }
+
+    private func triggerDirectExport() {
+        localError = nil
+        do {
+            let tempDB = VaultDatabase(items: handoff.items)
+            let artifact = try ExportFormatter.exportWholeVault(database: tempDB, format: selectedFormat)
+            exportArtifact = artifact
+            #if os(iOS)
+            let url = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+            shareItem = ShareURLItem(url: url)
+            #else
+            showingFileExporter = true
+            #endif
+        } catch {
+            localError = error.localizedDescription
+        }
+    }
+
+    private func dismissHandoff() {
+        viewModel.clearPendingHandoff()
+        dismiss()
+    }
+}
+
+private struct HandoffSinglePasskeyPicker: View {
+    let passkeys: [VaultItem]
+    @Bindable var viewModel: VaultViewModel
+    let onDone: () -> Void
+
+    @State private var searchText = ""
+
+    private var filtered: [VaultItem] {
+        passkeys.filter { $0.matches(searchText: searchText) }
+    }
+
+    var body: some View {
+        List(filtered) { item in
+            NavigationLink {
+                ItemDetailView(
+                    item: item,
+                    viewModel: viewModel,
+                    isEphemeralHandoffItem: true,
+                    onEphemeralExportFinished: onDone
+                )
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "person.badge.key.fill")
+                        .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.displayTitle)
+                            .font(.body.weight(.medium))
+                            .lineLimit(1)
+                        if !item.displayAccountLabel.isEmpty {
+                            Text(item.displayAccountLabel)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer()
+                    if let passkey = item.passkey, !viewModel.classicVaultMode {
+                        let curve = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8).algorithm.keyCurveName
+                        Text(curve)
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        #if os(iOS)
+        .listStyle(.insetGrouped)
+        #endif
+        .searchable(text: $searchText, prompt: "Search passkeys")
+        .navigationTitle("Pick a Passkey")
+    }
+}

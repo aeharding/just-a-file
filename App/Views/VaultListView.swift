@@ -14,7 +14,9 @@ struct VaultListView: View {
     @State private var showingSettingsSheet = false
     @State private var showingAddSheet = false
     @State private var showingFileImporter = false
-    @State private var showingVaultExportSheet = false
+    @State private var exportArtifact: ExportArtifact?
+    @State private var showingFileExporter = false
+    @State private var shareItem: ShareURLItem?
 
     private var useCompactStack: Bool {
         #if os(iOS)
@@ -49,11 +51,16 @@ struct VaultListView: View {
                     } else if viewModel.database.items.isEmpty {
                         emptyStateView
                     } else {
-                        ContentUnavailableView(
-                            "Select a Credential",
-                            systemImage: "doc.plaintext",
-                            description: Text("Choose a passkey or password to inspect or export.")
-                        )
+                        VStack(spacing: 14) {
+                            DocumentMarkView(size: 56)
+                            Text("Select a passkey or password")
+                                .font(.headline)
+                            Text("Inspect WebAuthn metadata, copy private keys, or save as a file.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(JAFTheme.surfaceBackground)
                     }
                 }
             }
@@ -64,15 +71,15 @@ struct VaultListView: View {
         .sheet(isPresented: $showingSettingsSheet) {
             SettingsView(
                 viewModel: viewModel,
-                onRequestVaultExport: {
+                onRequestVaultExport: { format in
                     showingSettingsSheet = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        showingVaultExportSheet = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        triggerDirectExport(item: nil, format: format)
                     }
                 },
                 onRequestJSONImport: {
                     showingSettingsSheet = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                         showingFileImporter = true
                     }
                 }
@@ -80,9 +87,6 @@ struct VaultListView: View {
         }
         .sheet(isPresented: $showingAddSheet) {
             AddCredentialSheet(viewModel: viewModel)
-        }
-        .sheet(isPresented: $showingVaultExportSheet) {
-            ExportOptionsSheet(targetItem: nil, viewModel: viewModel)
         }
         .fileImporter(
             isPresented: $showingFileImporter,
@@ -98,6 +102,29 @@ struct VaultListView: View {
                 viewModel.errorBannerMessage = error.localizedDescription
             }
         }
+        .fileExporter(
+            isPresented: $showingFileExporter,
+            document: exportArtifact.map { CredentialFileDocument(data: $0.data) },
+            contentType: exportArtifact?.contentType ?? .json,
+            defaultFilename: exportArtifact?.filename ?? "just-a-file.json"
+        ) { result in
+            switch result {
+            case .success:
+                viewModel.showToast("Saved \(exportArtifact?.filename ?? "file").")
+            case .failure(let error):
+                viewModel.errorBannerMessage = error.localizedDescription
+            }
+        }
+        #if os(iOS)
+        .sheet(item: $shareItem) { item in
+            ActivityShareSheet(url: item.url) { completed in
+                if completed {
+                    viewModel.showToast("Exported \(item.url.lastPathComponent).")
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        #endif
     }
 
     @ViewBuilder
@@ -117,77 +144,82 @@ struct VaultListView: View {
 
     @ViewBuilder
     private func populatedList(isCompact: Bool) -> some View {
-        VStack(spacing: 0) {
-            if let banner = viewModel.importBannerText {
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    Text(banner)
-                        .font(.footnote.weight(.medium))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Button {
-                        viewModel.importBannerText = nil
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Color.green.opacity(0.10))
-            }
-
-            if viewModel.classicVaultMode {
-                HStack(spacing: 8) {
-                    Image(systemName: "eye.slash")
-                        .font(.caption)
-                    Text("Classic Vault Mode is on")
-                        .font(.caption.weight(.medium))
-                    Spacer()
-                    Button("Turn Off") {
-                        viewModel.classicVaultMode = false
-                    }
-                    .font(.caption.weight(.semibold))
-                }
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.secondary.opacity(0.08))
-            }
-
-            if showFilterBar {
-                Picker("Filter", selection: $viewModel.selectedFilter) {
-                    Text("Passkeys (\(viewModel.passkeyCount))").tag(VaultFilter.passkeys)
-                    Text("Passwords (\(viewModel.passwordCount))").tag(VaultFilter.passwords)
-                    Text("All (\(viewModel.database.items.count))").tag(VaultFilter.all)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-            }
-
-            if isCompact {
-                List {
-                    ForEach(viewModel.filteredItems) { item in
-                        NavigationLink(value: item.id) {
-                            VaultItemRow(item: item)
+        if isCompact {
+            List {
+                if viewModel.classicVaultMode {
+                    Section {
+                        HStack(spacing: 8) {
+                            Image(systemName: "eye.slash")
+                                .foregroundStyle(.secondary)
+                            Text("Classic Vault Mode is on.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Turn Off") {
+                                viewModel.classicVaultMode = false
+                            }
+                            .font(.footnote.weight(.semibold))
                         }
                     }
-                    .onDelete { offsets in
-                        viewModel.deleteItems(at: offsets)
+                }
+
+                if showFilterBar {
+                    Section {
+                        Picker("Filter", selection: $viewModel.selectedFilter) {
+                            Text("Passkeys (\(viewModel.passkeyCount))").tag(VaultFilter.passkeys)
+                            Text("Passwords (\(viewModel.passwordCount))").tag(VaultFilter.passwords)
+                            Text("All (\(viewModel.database.items.count))").tag(VaultFilter.all)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                        .listRowBackground(Color.clear)
                     }
                 }
-                #if os(iOS)
-                .listStyle(.insetGrouped)
-                #endif
-                .searchable(text: $viewModel.searchText, prompt: "Search")
-            } else {
+
+                Section {
+                    ForEach(viewModel.filteredItems) { item in
+                        NavigationLink(value: item.id) {
+                            VaultItemRow(item: item, classicVaultMode: viewModel.classicVaultMode)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                viewModel.deleteItem(id: item.id)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            if item.hasPasskey && !viewModel.classicVaultMode {
+                                Button {
+                                    triggerDirectExport(item: item, format: .cxfJSON)
+                                } label: {
+                                    Label("Export", systemImage: "square.and.arrow.up")
+                                }
+                                .tint(Color.accentColor)
+                            }
+                        }
+                    }
+                }
+            }
+            #if os(iOS)
+            .listStyle(.insetGrouped)
+            #endif
+            .searchable(text: $viewModel.searchText, prompt: "Search")
+        } else {
+            VStack(spacing: 0) {
+                if showFilterBar {
+                    Picker("Filter", selection: $viewModel.selectedFilter) {
+                        Text("Passkeys (\(viewModel.passkeyCount))").tag(VaultFilter.passkeys)
+                        Text("Passwords (\(viewModel.passwordCount))").tag(VaultFilter.passwords)
+                        Text("All (\(viewModel.database.items.count))").tag(VaultFilter.all)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                }
+
                 List(selection: $viewModel.selectedItemID) {
                     ForEach(viewModel.filteredItems) { item in
                         NavigationLink(value: item.id) {
-                            VaultItemRow(item: item)
+                            VaultItemRow(item: item, classicVaultMode: viewModel.classicVaultMode)
                         }
                         .tag(item.id)
                     }
@@ -205,15 +237,15 @@ struct VaultListView: View {
         }
     }
 
+    // MARK: - Empty State
+
     private var emptyStateView: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 24) {
             Spacer()
 
-            VStack(spacing: 12) {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 44, weight: .light))
-                    .foregroundStyle(.secondary)
+            DocumentMarkView(size: 80)
 
+            VStack(spacing: 10) {
                 Text("No credentials yet.")
                     .font(.title3.weight(.semibold))
                     .italic()
@@ -229,18 +261,25 @@ struct VaultListView: View {
                 viewModel.generateTestPasskey()
             } label: {
                 Label("Generate Test Passkey", systemImage: "key.fill")
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                     .frame(maxWidth: 250)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 5)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
 
             Spacer()
+
+            Text("Offline · AES-256-GCM · Zero Networking")
+                .font(.system(.caption2, design: .monospaced))
+                .foregroundStyle(.tertiary)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(JAFTheme.surfaceBackground.ignoresSafeArea())
     }
+
+    // MARK: - Toolbar
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -255,6 +294,36 @@ struct VaultListView: View {
         }
 
         ToolbarItemGroup(placement: .topBarTrailing) {
+            if !viewModel.database.items.isEmpty && !viewModel.classicVaultMode {
+                Menu {
+                    Button("Standard FIDO CXF (.json)") {
+                        triggerDirectExport(item: nil, format: .cxfJSON)
+                    }
+                    Button("Vault-Compatible JSON (.json)") {
+                        triggerDirectExport(item: nil, format: .vaultCompatibleJSON)
+                    }
+                    if viewModel.passkeyCount > 0 {
+                        Button("PKCS#8 Private Keys (.pem)") {
+                            triggerDirectExport(item: nil, format: .pkcs8PEM)
+                        }
+                    }
+                    Divider()
+                    Button {
+                        Task {
+                            await viewModel.exportViaCXP(
+                                items: viewModel.database.items,
+                                exportManager: credentialExportManager
+                            )
+                        }
+                    } label: {
+                        Label("Transfer to Another App (CXP)", systemImage: "arrow.left.arrow.right")
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("Export")
+            }
+
             Menu {
                 Button {
                     viewModel.generateTestPasskey()
@@ -287,58 +356,47 @@ struct VaultListView: View {
             }
             .accessibilityLabel("Settings")
         }
-
-        if !viewModel.database.items.isEmpty && !viewModel.classicVaultMode {
-            ToolbarItem(placement: .bottomBar) {
-                HStack {
-                    Text(bottomBarSummary)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-
-                    Spacer()
-
-                    Button {
-                        showingVaultExportSheet = true
-                    } label: {
-                        Label("Export Vault", systemImage: "square.and.arrow.up")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                }
-            }
-        }
         #else
         if !viewModel.database.items.isEmpty && !viewModel.classicVaultMode {
             ToolbarItem(placement: .automatic) {
-                Button {
-                    showingVaultExportSheet = true
+                Menu {
+                    Button("Standard FIDO CXF (.json)") {
+                        triggerDirectExport(item: nil, format: .cxfJSON)
+                    }
+                    Button("Vault-Compatible JSON (.json)") {
+                        triggerDirectExport(item: nil, format: .vaultCompatibleJSON)
+                    }
+                    if viewModel.passkeyCount > 0 {
+                        Button("PKCS#8 Private Keys (.pem)") {
+                            triggerDirectExport(item: nil, format: .pkcs8PEM)
+                        }
+                    }
+                    Divider()
+                    Button("Transfer to Another App (CXP)") {
+                        Task {
+                            await viewModel.exportViaCXP(
+                                items: viewModel.database.items,
+                                exportManager: credentialExportManager
+                            )
+                        }
+                    }
                 } label: {
-                    Label("Export Vault", systemImage: "square.and.arrow.up")
+                    Label("Export", systemImage: "square.and.arrow.up")
                 }
             }
         }
 
         ToolbarItem(placement: .primaryAction) {
             Menu {
-                Button {
+                Button("Generate Test Passkey") {
                     viewModel.generateTestPasskey()
-                } label: {
-                    Label("Generate Test Passkey", systemImage: "key.fill")
                 }
-
-                Button {
+                Button("New Credential…") {
                     showingAddSheet = true
-                } label: {
-                    Label("New Credential…", systemImage: "plus.rectangle.on.rectangle")
                 }
-
                 Divider()
-
-                Button {
+                Button("Import .json File…") {
                     showingFileImporter = true
-                } label: {
-                    Label("Import .json File…", systemImage: "square.and.arrow.down")
                 }
             } label: {
                 Label("Add", systemImage: "plus")
@@ -363,28 +421,36 @@ struct VaultListView: View {
         #endif
     }
 
-    private var bottomBarSummary: String {
-        let count = viewModel.filteredItems.count
-        switch viewModel.selectedFilter {
-        case .passkeys:
-            return count == 1 ? "1 Passkey" : "\(count) Passkeys"
-        case .passwords:
-            return count == 1 ? "1 Password" : "\(count) Passwords"
-        case .all:
-            return count == 1 ? "1 Item" : "\(count) Items"
+    private func triggerDirectExport(item: VaultItem?, format: CredentialExportFormat) {
+        do {
+            let artifact = try viewModel.makeExportArtifact(for: item, format: format)
+            exportArtifact = artifact
+            #if os(iOS)
+            let url = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+            shareItem = ShareURLItem(url: url)
+            #else
+            showingFileExporter = true
+            #endif
+        } catch {
+            viewModel.errorBannerMessage = error.localizedDescription
         }
     }
 }
 
 private struct VaultItemRow: View {
     let item: VaultItem
+    let classicVaultMode: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: item.hasPasskey ? "person.badge.key.fill" : "key.horizontal.fill")
-                .font(.body)
-                .foregroundStyle(item.hasPasskey ? Color.accentColor : .secondary)
-                .frame(width: 24)
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(item.hasPasskey ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.10))
+                    .frame(width: 34, height: 34)
+                Image(systemName: item.hasPasskey ? "person.badge.key.fill" : "key.horizontal.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(item.hasPasskey ? Color.accentColor : .secondary)
+            }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayTitle)
@@ -398,7 +464,19 @@ private struct VaultItemRow: View {
                         .lineLimit(1)
                 }
             }
+
+            Spacer(minLength: 8)
+
+            if let passkey = item.passkey, !classicVaultMode {
+                let curve = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8).algorithm.keyCurveName
+                Text(curve)
+                    .font(.system(.caption2, design: .monospaced).weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.secondary.opacity(0.10), in: Capsule())
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
     }
 }

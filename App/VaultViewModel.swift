@@ -26,6 +26,10 @@ public final class VaultViewModel {
     public var selectedFilter: VaultFilter = .all
     public var selectedItemID: UUID?
 
+    /// Ephemeral in-memory CXP handoff waiting to be exported as a file.
+    /// Never written to disk unless the user explicitly taps "Keep in Just a File (for AutoFill)".
+    var activeHandoff: PendingHandoff?
+
     public var classicVaultMode: Bool {
         didSet {
             defaults.set(classicVaultMode, forKey: DefaultsKey.classicVaultMode)
@@ -39,7 +43,6 @@ public final class VaultViewModel {
     }
 
     public var pendingImportToken: UUID?
-    public var importBannerText: String?
     public var errorBannerMessage: String?
     public var toastMessage: String?
 
@@ -50,19 +53,17 @@ public final class VaultViewModel {
     public init(defaults: UserDefaults = AppConfiguration.sharedUserDefaults) {
         self.defaults = defaults
         self.classicVaultMode = defaults.bool(forKey: DefaultsKey.classicVaultMode)
-        let savedSeconds = defaults.object(forKey: DefaultsKey.autoLockSeconds) as? Int ?? AutoLockTimeout.oneMinute.rawValue
-        self.autoLockTimeout = AutoLockTimeout(rawValue: savedSeconds) ?? .oneMinute
+        let savedSeconds = defaults.object(forKey: DefaultsKey.autoLockSeconds) as? Int ?? AutoLockTimeout.fiveMinutes.rawValue
+        self.autoLockTimeout = AutoLockTimeout(rawValue: savedSeconds) ?? .fiveMinutes
 
         do {
             let store = try EncryptedVaultStore()
             self.store = store
             if !store.vaultFileExists {
-                // First launch with no saved credentials yet: show the empty state immediately
-                // without putting a Face ID wall in front of an empty vault.
                 self.isUnlocked = true
             }
         } catch {
-            self.errorBannerMessage = "Could not initialize local vault storage: \(error.localizedDescription)"
+            self.errorBannerMessage = "Could not initialize local storage: \(error.localizedDescription)"
         }
     }
 
@@ -108,7 +109,7 @@ public final class VaultViewModel {
 
         do {
             let authenticated = try await BiometricGate.authenticate(
-                reason: "Unlock your local Just a File credential vault."
+                reason: "Unlock your locally stored credentials in Just a File."
             )
             guard authenticated else { return }
 
@@ -122,7 +123,7 @@ public final class VaultViewModel {
                 await completeCXPImport(token: token, importManager: importManager)
             }
         } catch {
-            if let nsError = error as NSError?, nsError.code == -2 { // LAError.userCancel
+            if let nsError = error as NSError?, nsError.code == -2 {
                 return
             }
             errorBannerMessage = error.localizedDescription
@@ -189,7 +190,82 @@ public final class VaultViewModel {
         showToast(isAutoFillEnabled ? "AutoFill identities synced." : "Enable Just a File in System Settings to use AutoFill.")
     }
 
-    // MARK: - CRUD & Test Passkey Generation
+    // MARK: - Ephemeral CXP Handoff (In Memory Only Unless Explicitly Kept)
+
+    public func handleIncomingCredentialExchange(
+        userActivity: NSUserActivity,
+        importManager: ASCredentialImportManager
+    ) {
+        guard userActivity.activityType == ASCredentialExchangeActivity,
+              let token = userActivity.userInfo?[ASCredentialImportToken] as? UUID else {
+            return
+        }
+
+        // The source credential manager just authenticated the user to authorize this handoff.
+        // Receive directly into memory and open the 1-screen export sheet without an extra Face ID wall.
+        Task {
+            await completeCXPImport(token: token, importManager: importManager)
+        }
+    }
+
+    public func completeCXPImport(token: UUID, importManager: ASCredentialImportManager) async {
+        nonisolated(unsafe) let manager = importManager
+        do {
+            let exportedData = try await manager.importCredentials(token: token)
+            let incomingItems = CXFMapper.vaultItems(from: exportedData)
+            guard !incomingItems.isEmpty else {
+                errorBannerMessage = "The incoming handoff did not contain any supported passkeys or passwords."
+                return
+            }
+            activeHandoff = PendingHandoff(items: incomingItems, sourceLabel: "Credential Exchange")
+        } catch {
+            errorBannerMessage = "Credential Exchange handoff failed: \(Self.detailedErrorMessage(error))"
+        }
+    }
+
+    func clearPendingHandoff() {
+        activeHandoff = nil
+    }
+
+    func saveHandoffToLocalVault(_ handoff: PendingHandoff) {
+        do {
+            if !isUnlocked {
+                try reloadVaultFromDisk()
+                isUnlocked = true
+            }
+            _ = CXFMapper.merge(
+                importedItems: handoff.items,
+                into: &database,
+                sourceDescription: handoff.sourceLabel
+            )
+            try persistAndSync()
+            selectSensibleDefaultFilter()
+            showToast("Saved locally for AutoFill.")
+        } catch {
+            errorBannerMessage = error.localizedDescription
+        }
+    }
+
+    func saveSingleItemToLocalVault(_ item: VaultItem) {
+        do {
+            if !isUnlocked {
+                try reloadVaultFromDisk()
+                isUnlocked = true
+            }
+            _ = CXFMapper.merge(
+                importedItems: [item],
+                into: &database,
+                sourceDescription: "Single Passkey"
+            )
+            try persistAndSync()
+            selectSensibleDefaultFilter()
+            showToast("Saved \(item.displayTitle) for AutoFill.")
+        } catch {
+            errorBannerMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Local Vault CRUD (App Review / AutoFill / Manual Use)
 
     public func generateTestPasskey() {
         do {
@@ -210,24 +286,12 @@ public final class VaultViewModel {
         try persistAndSync()
     }
 
-    public func updateItem(_ item: VaultItem) throws {
-        guard let index = database.items.firstIndex(where: { $0.id == item.id }) else { return }
-        var updated = item
-        updated.modifiedAt = Date()
-        database.items[index] = updated
-        try persistAndSync()
-    }
-
     public func deleteItem(id: UUID) {
         database.items.removeAll { $0.id == id }
         if selectedItemID == id {
             selectedItemID = nil
         }
-        do {
-            try persistAndSync()
-        } catch {
-            errorBannerMessage = error.localizedDescription
-        }
+        persistOrClearIfEmpty()
     }
 
     public func deleteItems(at offsets: IndexSet) {
@@ -236,10 +300,39 @@ public final class VaultViewModel {
         if let selectedItemID, idsToDelete.contains(selectedItemID) {
             self.selectedItemID = nil
         }
+        persistOrClearIfEmpty()
+    }
+
+    public func clearLocalVault() {
+        database = VaultDatabase()
+        selectedItemID = nil
         do {
-            try persistAndSync()
+            try store?.deleteVaultFile()
         } catch {
             errorBannerMessage = error.localizedDescription
+        }
+        Task {
+            await CredentialStoreSync.clear()
+        }
+        showToast("Cleared local data.")
+    }
+
+    private func persistOrClearIfEmpty() {
+        if database.items.isEmpty {
+            do {
+                try store?.deleteVaultFile()
+            } catch {
+                errorBannerMessage = error.localizedDescription
+            }
+            Task {
+                await CredentialStoreSync.clear()
+            }
+        } else {
+            do {
+                try persistAndSync()
+            } catch {
+                errorBannerMessage = error.localizedDescription
+            }
         }
     }
 
@@ -254,53 +347,14 @@ public final class VaultViewModel {
         }
     }
 
-    // MARK: - Bidirectional Credential Exchange (CXP)
-
-    public func handleIncomingCredentialExchange(
-        userActivity: NSUserActivity,
-        importManager: ASCredentialImportManager
-    ) {
-        guard userActivity.activityType == ASCredentialExchangeActivity,
-              let token = userActivity.userInfo?[ASCredentialImportToken] as? UUID else {
-            return
-        }
-
-        if isUnlocked {
-            Task {
-                await completeCXPImport(token: token, importManager: importManager)
-            }
-        } else {
-            pendingImportToken = token
-            Task {
-                await unlock(using: importManager)
-            }
-        }
-    }
-
-    public func completeCXPImport(token: UUID, importManager: ASCredentialImportManager) async {
-        nonisolated(unsafe) let manager = importManager
-        do {
-            let exportedData = try await manager.importCredentials(token: token)
-            let incomingItems = CXFMapper.vaultItems(from: exportedData)
-            let summary = CXFMapper.merge(
-                importedItems: incomingItems,
-                into: &database,
-                sourceDescription: "Credential Exchange Handoff"
-            )
-            try persistAndSync()
-            selectSensibleDefaultFilter()
-            showImportBanner(summary)
-        } catch {
-            errorBannerMessage = "Credential Exchange import failed: \(Self.detailedErrorMessage(error))"
-        }
-    }
+    // MARK: - Outbound CXP & JSON File Import/Export
 
     public func exportViaCXP(
         items: [VaultItem],
         exportManager: ASCredentialExportManager
     ) async {
         guard !items.isEmpty else {
-            errorBannerMessage = "There are no credentials to transfer."
+            errorBannerMessage = "There are no saved credentials to transfer."
             return
         }
         nonisolated(unsafe) let manager = exportManager
@@ -312,13 +366,44 @@ public final class VaultViewModel {
                 formatVersion: options.formatVersion
             )
             try await manager.exportCredentials(payload)
-            showToast("Ceremonial transfer handed off to receiving app.")
+            showToast("Transfer handed off to receiving app.")
         } catch {
             let nsError = error as NSError
             if nsError.code == ASAuthorizationError.canceled.rawValue || nsError.code == 1 || nsError.code == -2 {
                 return
             }
             errorBannerMessage = "Credential Exchange transfer did not complete: \(Self.detailedErrorMessage(error))"
+        }
+    }
+
+    public func importJSONFile(from url: URL) {
+        let didStartAccessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if didStartAccessing {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            let incoming = try ExportFormatter.importFromJSONData(data)
+            _ = CXFMapper.merge(
+                importedItems: incoming,
+                into: &database,
+                sourceDescription: url.lastPathComponent
+            )
+            try persistAndSync()
+            selectSensibleDefaultFilter()
+            showToast("Imported \(incoming.count) item(s) from \(url.lastPathComponent).")
+        } catch {
+            errorBannerMessage = error.localizedDescription
+        }
+    }
+
+    public func makeExportArtifact(for item: VaultItem?, format: CredentialExportFormat) throws -> ExportArtifact {
+        if let item {
+            return try ExportFormatter.exportSingleItem(item, database: database, format: format)
+        } else {
+            return try ExportFormatter.exportWholeVault(database: database, format: format)
         }
     }
 
@@ -335,58 +420,6 @@ public final class VaultViewModel {
             parts.append("(\(underlying.domain) \(underlying.code): \(underlying.localizedDescription))")
         }
         return parts.joined(separator: " ")
-    }
-
-    // MARK: - File Import & Export
-
-    public func importJSONFile(from url: URL) {
-        let didStartAccessing = url.startAccessingSecurityScopedResource()
-        defer {
-            if didStartAccessing {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        do {
-            let data = try Data(contentsOf: url)
-            let incoming = try ExportFormatter.importFromJSONData(data)
-            let summary = CXFMapper.merge(
-                importedItems: incoming,
-                into: &database,
-                sourceDescription: url.lastPathComponent
-            )
-            try persistAndSync()
-            selectSensibleDefaultFilter()
-            showImportBanner(summary)
-        } catch {
-            errorBannerMessage = error.localizedDescription
-        }
-    }
-
-    private func showImportBanner(_ summary: VaultImportSummary) {
-        var parts: [String] = []
-        if summary.addedPasskeys > 0 {
-            parts.append("\(summary.addedPasskeys) \(summary.addedPasskeys == 1 ? "passkey" : "passkeys")")
-        }
-        if summary.addedPasswords > 0 {
-            parts.append("\(summary.addedPasswords) \(summary.addedPasswords == 1 ? "password" : "passwords")")
-        }
-        if parts.isEmpty {
-            if summary.updatedItems > 0 {
-                importBannerText = "Updated \(summary.updatedItems) existing \(summary.updatedItems == 1 ? "item" : "items")."
-            } else {
-                importBannerText = "Everything from this handoff is already in your vault."
-            }
-        } else {
-            importBannerText = "Imported \(parts.joined(separator: " and ")). Ceremonial handoff complete."
-        }
-    }
-
-    public func makeExportArtifact(for item: VaultItem?, format: CredentialExportFormat) throws -> ExportArtifact {
-        if let item {
-            return try ExportFormatter.exportSingleItem(item, database: database, format: format)
-        } else {
-            return try ExportFormatter.exportWholeVault(database: database, format: format)
-        }
     }
 
     // MARK: - Clipboard & Toast
@@ -408,7 +441,7 @@ public final class VaultViewModel {
     public func showToast(_ message: String) {
         toastMessage = message
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2.6))
+            try? await Task.sleep(for: .seconds(2.4))
             if self?.toastMessage == message {
                 self?.toastMessage = nil
             }

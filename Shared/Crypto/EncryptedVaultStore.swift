@@ -46,6 +46,14 @@ public final class EncryptedVaultStore: @unchecked Sendable {
         fileManager.fileExists(atPath: fileURL.path)
     }
 
+    public func deleteVaultFile() throws {
+        try queue.sync {
+            if fileManager.fileExists(atPath: fileURL.path) {
+                try fileManager.removeItem(at: fileURL)
+            }
+        }
+    }
+
     public func load() throws -> VaultDatabase {
         try queue.sync {
             guard fileManager.fileExists(atPath: fileURL.path) else {
