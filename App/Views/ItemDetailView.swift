@@ -152,7 +152,7 @@ struct ItemDetailView: View {
 
                     let formattedDate = Self.createdDateFormatter.string(from: item.passkey?.createdAt ?? item.createdAt)
                     if item.hasPasskey && !viewModel.classicVaultMode {
-                        Text("Created \(formattedDate) (and, shockingly, the rest of the key below)")
+                        Text("Created \(formattedDate) · Exportable software passkey")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {
