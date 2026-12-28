@@ -32,6 +32,7 @@ struct HandoffExportSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedFormat: CredentialExportFormat = .cxfJSON
+    @State private var keepForAutoFill = false
     @State private var shareItem: ShareURLItem?
     @State private var exportArtifact: ExportArtifact?
     @State private var showingFileExporter = false
@@ -51,7 +52,7 @@ struct HandoffExportSheet: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(handoff.summaryHeadline)
                                     .font(.headline)
-                                Text("Received in memory. Nothing saved locally unless you choose to keep it.")
+                                Text("Choose a format below to save or share.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -87,30 +88,56 @@ struct HandoffExportSheet: View {
                         }
                     }
 
-                    Section {
-                        if !handoff.passkeyItems.isEmpty {
-                            NavigationLink {
-                                HandoffSinglePasskeyPicker(
-                                    passkeys: handoff.passkeyItems,
-                                    viewModel: viewModel,
-                                    onDone: { dismissHandoff() }
-                                )
-                            } label: {
-                                Label(
-                                    "Export One Passkey (\(handoff.passkeyCount))",
-                                    systemImage: "person.badge.key"
-                                )
+                    if !handoff.passkeyItems.isEmpty {
+                        Section {
+                            if handoff.passkeyItems.count == 1, let onlyPasskey = handoff.passkeyItems.first {
+                                NavigationLink {
+                                    ItemDetailView(
+                                        item: onlyPasskey,
+                                        viewModel: viewModel,
+                                        isEphemeralHandoffItem: true,
+                                        onEphemeralExportFinished: handoff.items.count == 1 ? { dismissHandoff() } : nil
+                                    )
+                                } label: {
+                                    Label("Inspect Passkey", systemImage: "person.badge.key")
+                                }
+                            } else {
+                                NavigationLink {
+                                    HandoffSinglePasskeyPicker(
+                                        passkeys: handoff.passkeyItems,
+                                        viewModel: viewModel
+                                    )
+                                } label: {
+                                    Label(
+                                        "Export One Passkey (\(handoff.passkeyCount))",
+                                        systemImage: "person.badge.key"
+                                    )
+                                }
                             }
                         }
+                    }
 
-                        Button {
-                            viewModel.saveHandoffToLocalVault(handoff)
-                            dismissHandoff()
-                        } label: {
-                            Label("Keep in Just a File (for AutoFill)", systemImage: "internaldrive")
+                    Section {
+                        Toggle("Also save for AutoFill", isOn: $keepForAutoFill.animation(.snappy))
+
+                        if keepForAutoFill {
+                            Button {
+                                if viewModel.saveHandoffToLocalVault(handoff) {
+                                    dismissHandoff()
+                                }
+                            } label: {
+                                Text("Save for AutoFill Only")
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(Color.accentColor)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
                         }
                     } footer: {
-                        Text("Closing this screen or finishing your file export clears this handoff from memory.")
+                        Text(
+                            keepForAutoFill
+                                ? "Saves an encrypted copy on this device for AutoFill."
+                                : "Nothing is stored in this app unless you turn this on."
+                        )
                     }
 
                     if let localError {
@@ -133,7 +160,7 @@ struct HandoffExportSheet: View {
                         HStack(spacing: 8) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.body.weight(.semibold))
-                            Text("Save / Share File")
+                            Text(keepForAutoFill ? "Export File & Save Copy" : "Save / Share File")
                                 .font(.body.weight(.semibold))
                         }
                         .foregroundStyle(.white)
@@ -146,7 +173,7 @@ struct HandoffExportSheet: View {
                 }
                 .background(.bar)
             }
-            .navigationTitle("Export Handoff")
+            .navigationTitle("Save as File")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -166,8 +193,7 @@ struct HandoffExportSheet: View {
             .sheet(item: $shareItem) { item in
                 ActivityShareSheet(url: item.url) { completed in
                     if completed {
-                        viewModel.showToast("Exported \(item.url.lastPathComponent).")
-                        dismissHandoff()
+                        finishSuccessfulExport(filename: item.url.lastPathComponent)
                     }
                 }
                 .presentationDetents([.medium, .large])
@@ -181,8 +207,7 @@ struct HandoffExportSheet: View {
             ) { result in
                 switch result {
                 case .success:
-                    viewModel.showToast("Saved \(exportArtifact?.filename ?? "file").")
-                    dismissHandoff()
+                    finishSuccessfulExport(filename: exportArtifact?.filename ?? "file")
                 case .failure(let error):
                     localError = error.localizedDescription
                 }
@@ -210,6 +235,20 @@ struct HandoffExportSheet: View {
         }
     }
 
+    private func finishSuccessfulExport(filename: String) {
+        if keepForAutoFill {
+            let saved = viewModel.saveHandoffToLocalVault(handoff, showConfirmationToast: false)
+            if saved {
+                viewModel.showToast("Exported \(filename) and saved for AutoFill.")
+            } else {
+                viewModel.showToast("Exported \(filename).")
+            }
+        } else {
+            viewModel.showToast("Exported \(filename).")
+        }
+        dismissHandoff()
+    }
+
     private func dismissHandoff() {
         viewModel.clearPendingHandoff()
         dismiss()
@@ -219,7 +258,6 @@ struct HandoffExportSheet: View {
 private struct HandoffSinglePasskeyPicker: View {
     let passkeys: [VaultItem]
     @Bindable var viewModel: VaultViewModel
-    let onDone: () -> Void
 
     @State private var searchText = ""
 
@@ -233,8 +271,7 @@ private struct HandoffSinglePasskeyPicker: View {
                 ItemDetailView(
                     item: item,
                     viewModel: viewModel,
-                    isEphemeralHandoffItem: true,
-                    onEphemeralExportFinished: onDone
+                    isEphemeralHandoffItem: true
                 )
             } label: {
                 HStack(spacing: 12) {

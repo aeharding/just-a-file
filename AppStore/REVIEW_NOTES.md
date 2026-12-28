@@ -36,7 +36,7 @@ No login, demo account, or internet connection is required to review any feature
 3. In Safari or any app login field, choose **Just a File** from AutoFill to fill a saved password, sign in with a passkey, or register a new passkey.
 
 ### 5. Test Bidirectional Credential Exchange (CXP)
-- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, receives the `ASExportedCredentialData` payload via `ASCredentialImportManager` in memory, and presents a single-screen export sheet where the user can immediately save/share the file (leaving nothing behind on disk), export a single passkey, or tap **Keep in Just a File (for AutoFill)** to store the credentials in the local AES-256-GCM encrypted vault.
+- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, receives the `ASExportedCredentialData` payload via `ASCredentialImportManager`, and presents a single-screen **Save as File** sheet where the user can immediately save/share the file (leaving nothing stored locally), inspect or export a single passkey, or enable **Also save for AutoFill** to store the credentials in the local AES-256-GCM encrypted vault.
 - **Export:** From Settings or the Export button (or any item's `…` menu), choose **Transfer to Another App (CXP)** to invoke `ASCredentialExportManager.requestExport()` and transfer locally stored credentials to another CXP-compatible credential manager.
 
 ## Encryption & Networking Declaration

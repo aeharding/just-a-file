@@ -59,7 +59,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Local Storage & AutoFill")
                 } footer: {
-                    Text("Credential Exchange handoffs stay in memory and are never saved locally unless you choose to keep them for AutoFill.")
+                    Text("Incoming exports are never saved on this device unless you choose to save them for AutoFill.")
                 }
 
                 Section {

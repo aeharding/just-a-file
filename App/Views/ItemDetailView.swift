@@ -73,7 +73,7 @@ struct ItemDetailView: View {
                         Button {
                             viewModel.saveSingleItemToLocalVault(item)
                         } label: {
-                            Label("Keep in Just a File (for AutoFill)", systemImage: "internaldrive")
+                            Label("Save for AutoFill", systemImage: "internaldrive")
                         }
                     } else {
                         if !viewModel.classicVaultMode {

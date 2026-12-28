@@ -227,7 +227,8 @@ public final class VaultViewModel {
         activeHandoff = nil
     }
 
-    func saveHandoffToLocalVault(_ handoff: PendingHandoff) {
+    @discardableResult
+    func saveHandoffToLocalVault(_ handoff: PendingHandoff, showConfirmationToast: Bool = true) -> Bool {
         do {
             if !isUnlocked {
                 try reloadVaultFromDisk()
@@ -240,9 +241,13 @@ public final class VaultViewModel {
             )
             try persistAndSync()
             selectSensibleDefaultFilter()
-            showToast("Saved locally for AutoFill.")
+            if showConfirmationToast {
+                showToast("Saved for AutoFill.")
+            }
+            return true
         } catch {
             errorBannerMessage = error.localizedDescription
+            return false
         }
     }
 
