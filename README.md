@@ -12,16 +12,16 @@ Synced passkeys (`BE = 1`) are extractable software keys by design—standard cr
 
 ## What It Does
 
-- **Bidirectional Credential Exchange (CXP / CXF):** Implements `ASCredentialImportManager` (`ASCredentialExchangeActivity`) and `ASCredentialExportManager` so **Just a File** appears directly in the OS *Export Data to Another App* picker and can also hand credentials back out to any CXP-compatible credential manager.
-- **Real Local Encrypted Vault:** Encrypts all imported and generated credentials locally on disk with **AES-256-GCM** using a 256-bit key stored in the Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`), gated by Face ID, Touch ID, or device passcode.
+- **Direct-to-File Credential Exchange (CXP / CXF):** Implements `ASCredentialImportManager` (`ASCredentialExchangeActivity`) and `ASCredentialExportManager` so **Just a File** appears directly in the OS *Export Data to Another App* picker. Incoming handoffs open a single **Save as File** sheet without writing anything to disk unless you opt in to **Also save for AutoFill**.
+- **Real Local Encrypted Vault:** Optional on-device vault encrypted with **AES-256-GCM** using a 256-bit key stored in the Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`), gated by Face ID, Touch ID, or device passcode.
 - **Working AutoFill Credential Provider Extension:** Full passkey (WebAuthn assertion & registration) and password AutoFill on iOS 26 and macOS 26.
-- **Full Passkey Inspection:** Displays `rpId`, `credentialId`, `userHandle`, algorithm/curve (ES256 / ES384 / ES512 / EdDSA / RS256), SHA-256 public key fingerprint, and the raw PKCS#8 private key (PEM and Base64URL).
+- **Full Passkey Inspection & Live File Preview:** Displays `rpId`, `credentialId`, `userHandle`, algorithm/curve (ES256 / ES384 / ES512 / EdDSA / RS256), one-tap **Copy Private Key**, and a live `.json`/`.pem` export preview.
 - **Single-Item & Whole-Vault Export:** Save one passkey at a time—or the entire vault—to Files or via the Share Sheet in:
   1. **Standard FIDO CXF (`.json`)** — conforming to `ASExportedCredentialData` / CXF v1.0
   2. **PKCS#8 Private Key (`.pem`)** — RFC 5958 private key material readable by OpenSSL and standard crypto tooling
   3. **Vault-Compatible JSON (`.json`)** — portable JSON schema with `fido2Credentials`
 - **One-Tap Test Passkey Generator:** Generate a real P-256 passkey (`demo.example`) locally to test inspection, AutoFill, and export without importing personal credentials.
-- **Classic Vault Mode (Settings):** Off by default. Toggle it on to hide private keys, disable single-item export, and display only a creation date so you feel right at home.
+- **Copium (Settings):** Toggle **Classic Vault Mode** to hide your private keys, disable file export, and show only a creation date—just as the FIDO Alliance intended—or open **Verify Binary Integrity** (`Trust Me, Bro v1.0`).
 - **Hard Constraints:** First-party Apple frameworks only. Zero networking, zero cloud sync, zero accounts, zero analytics, zero third-party packages.
 
 ---
