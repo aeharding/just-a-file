@@ -50,6 +50,37 @@ struct JAFPressButtonStyle: ButtonStyle {
     }
 }
 
+struct JAFToastOverlay: ViewModifier {
+    let message: String?
+
+    func body(content: Content) -> some View {
+        ZStack {
+            content
+            if let message {
+                VStack {
+                    Spacer()
+                    Text(message)
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
+                        .padding(.bottom, 24)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                .animation(.snappy, value: message)
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+extension View {
+    func jafToast(_ message: String?) -> some View {
+        modifier(JAFToastOverlay(message: message))
+    }
+}
+
 // MARK: - Signature Dog-Eared ".json" Document Mark
 
 struct DocumentMarkView: View {

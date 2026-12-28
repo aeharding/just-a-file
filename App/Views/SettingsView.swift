@@ -17,9 +17,9 @@ struct SettingsView: View {
                 Section {
                     Toggle("Classic Vault Mode", isOn: $viewModel.classicVaultMode)
                 } header: {
-                    Text("Display")
+                    Text("Comfort & Supervision")
                 } footer: {
-                    Text("Hides your private keys, disables single-item export, and displays only a creation date so you feel right at home.")
+                    Text("Hides your private keys, disables file export, and displays only a creation date so you feel safe, supervised, and right at home.")
                 }
 
                 Section {
@@ -110,9 +110,17 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        BinaryIntegrityView()
+                        BinaryIntegrityView {
+                            viewModel.showToast("Thank you for your blind faith.")
+                        }
                     } label: {
-                        Label("Verify Binary Integrity", systemImage: "checkmark.seal")
+                        HStack {
+                            Label("Verify Binary Integrity", systemImage: "checkmark.seal")
+                            Spacer()
+                            Text("Verified*")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.green)
+                        }
                     }
 
                     NavigationLink {
@@ -160,6 +168,7 @@ struct SettingsView: View {
                 await viewModel.refreshAutoFillStatus()
             }
         }
+        .jafToast(viewModel.toastMessage)
         #if os(macOS)
         .frame(minWidth: 500, minHeight: 540)
         #endif

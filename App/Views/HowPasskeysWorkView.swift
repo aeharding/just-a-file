@@ -28,30 +28,30 @@ struct HowPasskeysWorkView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("How Your Passkeys Actually Work")
                             .font(.title2.weight(.bold))
-                        Text("A brief technical note on backup-eligible passkeys, hardware keys, and Credential Exchange.")
+                        Text("A plain-English explainer on why you needed a whole app just to save a file.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
 
                     InfoSectionCard(
-                        badge: "BE = 1",
+                        badge: "SYNCED KEYS · BE = 1",
                         badgeColor: .accentColor,
-                        title: "Synced Passkeys Are Extractable Software Keys",
-                        bodyText: "When a passkey is created with the Backup Eligibility flag set to 1 (BE = 1), its private key is an extractable software key by design—typically an ECDSA P-256 key encoded in standard PKCS#8 format. Biometrics (Face ID, Touch ID, or your device passcode) guard access to the vault itself; they do not trap the private key inside tamper-resistant hardware silicon."
+                        title: "They're Just Files (Not Magic Silicon)",
+                        bodyText: "Synced passkeys are ordinary software keys that your password manager already copies across your devices. Face ID unlocks the vault—it does not weld your key into tamper-proof hardware. Treating your own private key like radioactive material you aren't qualified to see is pure theater."
                     )
 
                     InfoSectionCard(
-                        badge: "CXP / CXF",
+                        badge: "CREDENTIAL EXCHANGE",
                         badgeColor: .secondary,
-                        title: "What Credential Exchange Transfers",
-                        bodyText: "Any CXP-compatible credential manager can request and receive the exact private key bytes for every synced passkey in your vault through the operating system's Credential Exchange Protocol. Just a File receives those same standard CXF records, stores them encrypted locally, and lets you inspect or save them without ceremony."
+                        title: "The Mandatory Ceremonial Handoff",
+                        bodyText: "Many password managers won't let you export a single passkey to disk, apparently because saving a JSON file without supervision is too risky for adults. Instead, they offer an official system handoff that transfers the exact same private key bytes to another approved app. Good news: Just a File is an approved app."
                     )
 
                     InfoSectionCard(
-                        badge: "BE = 0",
+                        badge: "HARDWARE KEYS · BE = 0",
                         badgeColor: .green,
-                        title: "Hardware-Bound Passkeys Cannot Be Exported",
-                        bodyText: "Truly non-extractable passkeys (BE = 0, BS = 0) are generated inside dedicated FIDO2 hardware security keys. The private key never leaves the physical security chip, cannot be copied by any app, and cannot be exported through Credential Exchange or any file format."
+                        title: "Real Hardware Keys Don't Play Along",
+                        bodyText: "If you want a passkey that genuinely cannot be exported, use a dedicated FIDO2 hardware security key. Those keys are generated inside a physical security chip and never leave it—not for cloud backups, not for Credential Exchange, and not for this app."
                     )
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -72,7 +72,7 @@ struct HowPasskeysWorkView: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Passkey Architecture")
+            .navigationTitle("Why This App Exists")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

@@ -213,6 +213,7 @@ struct HandoffExportSheet: View {
                 }
             }
         }
+        .jafToast(viewModel.toastMessage)
         #if os(macOS)
         .frame(minWidth: 460, minHeight: 460)
         #endif

@@ -57,29 +57,14 @@ private struct RootContainerView: View {
     @Environment(\.credentialImportManager) private var credentialImportManager
 
     var body: some View {
-        ZStack {
+        Group {
             if viewModel.isUnlocked {
                 VaultListView(viewModel: viewModel)
             } else {
                 LockScreenView(viewModel: viewModel)
             }
-
-            if let toast = viewModel.toastMessage {
-                VStack {
-                    Spacer()
-                    Text(toast)
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(.regularMaterial, in: Capsule())
-                        .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
-                        .padding(.bottom, 24)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                .animation(.snappy, value: viewModel.toastMessage)
-                .allowsHitTesting(false)
-            }
         }
+        .jafToast(viewModel.toastMessage)
         .onContinueUserActivity(ASCredentialExchangeActivity) { userActivity in
             viewModel.handleIncomingCredentialExchange(
                 userActivity: userActivity,

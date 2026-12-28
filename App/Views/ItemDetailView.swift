@@ -237,10 +237,18 @@ struct ItemDetailView: View {
         if viewModel.classicVaultMode {
             Section {
                 LabeledContent("Account", value: passkey.userName)
+                LabeledContent("Private Key") {
+                    Text("Hidden for your safety")
+                        .foregroundStyle(.secondary)
+                }
+                LabeledContent("File Export") {
+                    Text("Disabled (unsupervised)")
+                        .foregroundStyle(.secondary)
+                }
             } header: {
                 Text("Passkey")
             } footer: {
-                Text("Private key material and single-item export are hidden because Classic Vault Mode is enabled in Settings.")
+                Text("Relax—your extractable software key is safely hidden behind a creation date. Turn off Classic Vault Mode in Settings whenever you feel ready to handle a JSON file on your own.")
             }
         } else {
             let inspection = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8)
