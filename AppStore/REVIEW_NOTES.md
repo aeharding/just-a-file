@@ -27,7 +27,7 @@ No login, demo account, or internet connection is required to review any feature
 ### 3. Test Classic Vault Mode & Info Screens
 1. Tap the **`?`** button in the navigation bar to view **How Your Passkeys Actually Work**.
 2. Tap the **Settings** gear icon:
-   - Toggle **Classic Vault Mode** on and return to the passkey detail view to verify that private keys and single-item export buttons are hidden, leaving only the creation date.
+   - Under **Copium**, toggle **Classic Vault Mode** on and return to the passkey detail view to verify that private keys and file export buttons are hidden, leaving only the creation date.
    - Tap **Verify Binary Integrity** to view the transparency screen.
 
 ### 4. Test AutoFill Credential Provider Extension
@@ -36,7 +36,7 @@ No login, demo account, or internet connection is required to review any feature
 3. In Safari or any app login field, choose **Just a File** from AutoFill to fill a saved password, sign in with a passkey, or register a new passkey.
 
 ### 5. Test Bidirectional Credential Exchange (CXP)
-- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, receives the `ASExportedCredentialData` payload via `ASCredentialImportManager`, and presents a single-screen **Save as File** sheet where the user can immediately save/share the file (leaving nothing stored locally), inspect or export a single passkey, or enable **Also save for AutoFill** to store the credentials in the local AES-256-GCM encrypted vault.
+- **Import:** From any CXP-compatible credential manager, choose **Export Data to Another App** and select **Just a File**. The app launches via `ASCredentialExchangeActivity`, receives the `ASExportedCredentialData` payload via `ASCredentialImportManager`, and presents a single-screen **Save as File** sheet where the user can immediately save/share the file (leaving nothing stored locally), inspect or export a single passkey, or enable **Also save for AutoFill** (with either **Export File & Save Copy** or **Save for AutoFill Only**) to store the credentials in the local AES-256-GCM encrypted vault.
 - **Export:** From Settings or the Export button (or any item's `…` menu), choose **Transfer to Another App (CXP)** to invoke `ASCredentialExportManager.requestExport()` and transfer locally stored credentials to another CXP-compatible credential manager.
 
 ## Encryption & Networking Declaration

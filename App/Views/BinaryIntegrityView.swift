@@ -3,6 +3,7 @@ import SwiftUI
 struct BinaryIntegrityView: View {
     var onTrusted: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var isAuditing = true
     @State private var auditCycle = 0
@@ -46,7 +47,9 @@ struct BinaryIntegrityView: View {
                 .animation(.easeInOut(duration: 0.22), value: isAuditing)
 
                 VStack(spacing: 0) {
-                    Link(destination: AppConfiguration.sourceRepositoryURL) {
+                    Button {
+                        openURL(AppConfiguration.sourceRepositoryURL)
+                    } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text("Source Code")
                                 .font(.subheadline)
@@ -65,6 +68,7 @@ struct BinaryIntegrityView: View {
                         .padding(.vertical, 12)
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     Divider()
                     AuditRow(label: "Protocol", value: "Trust Me, Bro v1.0")
                     Divider()

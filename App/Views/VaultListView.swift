@@ -32,7 +32,7 @@ struct VaultListView: View {
 
     var body: some View {
         Group {
-            if useCompactStack {
+            if useCompactStack || viewModel.database.items.isEmpty {
                 NavigationStack {
                     listBody(isCompact: true)
                         .navigationDestination(for: UUID.self) { itemID in
@@ -48,8 +48,6 @@ struct VaultListView: View {
                     if let item = viewModel.selectedItem {
                         ItemDetailView(item: item, viewModel: viewModel)
                             .id(item.id)
-                    } else if viewModel.database.items.isEmpty {
-                        emptyStateView
                     } else {
                         VStack(spacing: 14) {
                             DocumentMarkView(size: 56)

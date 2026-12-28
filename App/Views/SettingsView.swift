@@ -7,6 +7,7 @@ struct SettingsView: View {
     let onRequestJSONImport: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.credentialExportManager) private var credentialExportManager
 
     @State private var showingClearConfirm = false
@@ -136,7 +137,9 @@ struct SettingsView: View {
                         Label("How Your Passkeys Actually Work", systemImage: "questionmark.circle")
                     }
 
-                    Link(destination: AppConfiguration.sourceRepositoryURL) {
+                    Button {
+                        openURL(AppConfiguration.sourceRepositoryURL)
+                    } label: {
                         HStack {
                             Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
                                 .foregroundStyle(.primary)

@@ -92,6 +92,9 @@ private struct RootContainerView: View {
         }
         .sheet(item: $viewModel.activeHandoff) { handoff in
             HandoffExportSheet(handoff: handoff, viewModel: viewModel)
+                #if os(iOS)
+                .presentationSizing(.page)
+                #endif
         }
         .alert(
             "Notice",

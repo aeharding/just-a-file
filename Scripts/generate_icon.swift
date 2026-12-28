@@ -2,6 +2,8 @@
 import AppKit
 import CoreGraphics
 import Foundation
+import ImageIO
+import UniformTypeIdentifiers
 
 enum IconVariant {
     case light
@@ -283,30 +285,37 @@ func renderIcon(size: Int, variant: IconVariant) -> NSImage {
     return image
 }
 
-func savePNG(_ image: NSImage, to url: URL, pixelSize: Int) throws {
-    guard let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: pixelSize,
-        pixelsHigh: pixelSize,
-        bitsPerSample: 8,
-        samplesPerPixel: 4,
-        hasAlpha: true,
-        isPlanar: false,
-        colorSpaceName: .deviceRGB,
+func savePNG(_ image: NSImage, to url: URL, pixelSize: Int, opaque: Bool) throws {
+    let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    let bitmapInfo: UInt32 = opaque
+        ? CGImageAlphaInfo.noneSkipLast.rawValue
+        : CGImageAlphaInfo.premultipliedLast.rawValue
+    guard let ctx = CGContext(
+        data: nil,
+        width: pixelSize,
+        height: pixelSize,
+        bitsPerComponent: 8,
         bytesPerRow: 0,
-        bitsPerPixel: 0
+        space: colorSpace,
+        bitmapInfo: bitmapInfo
     ) else {
-        fatalError("Failed to create bitmap rep")
+        fatalError("Failed to create CGContext")
     }
-    rep.size = NSSize(width: pixelSize, height: pixelSize)
+
+    let nsCtx = NSGraphicsContext(cgContext: ctx, flipped: false)
     NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current = nsCtx
     image.draw(in: NSRect(x: 0, y: 0, width: pixelSize, height: pixelSize))
     NSGraphicsContext.restoreGraphicsState()
-    guard let data = rep.representation(using: .png, properties: [:]) else {
-        fatalError("Failed to encode PNG")
+
+    guard let cgImage = ctx.makeImage(),
+          let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+        fatalError("Failed to create PNG destination")
     }
-    try data.write(to: url)
+    CGImageDestinationAddImage(dest, cgImage, nil)
+    guard CGImageDestinationFinalize(dest) else {
+        fatalError("Failed to write PNG")
+    }
 }
 
 let args = CommandLine.arguments
@@ -318,9 +327,9 @@ let dark1024 = renderIcon(size: 1024, variant: .dark)
 let tinted1024 = renderIcon(size: 1024, variant: .tinted)
 let mac1024 = renderIcon(size: 1024, variant: .macOS)
 
-try savePNG(light1024, to: outDir.appendingPathComponent("AppIcon-iOS-Light.png"), pixelSize: 1024)
-try savePNG(dark1024, to: outDir.appendingPathComponent("AppIcon-iOS-Dark.png"), pixelSize: 1024)
-try savePNG(tinted1024, to: outDir.appendingPathComponent("AppIcon-iOS-Tinted.png"), pixelSize: 1024)
+try savePNG(light1024, to: outDir.appendingPathComponent("AppIcon-iOS-Light.png"), pixelSize: 1024, opaque: true)
+try savePNG(dark1024, to: outDir.appendingPathComponent("AppIcon-iOS-Dark.png"), pixelSize: 1024, opaque: true)
+try savePNG(tinted1024, to: outDir.appendingPathComponent("AppIcon-iOS-Tinted.png"), pixelSize: 1024, opaque: true)
 
 let macSizes: [(size: Int, scale: Int, filename: String)] = [
     (16, 1, "AppIcon-mac-16.png"),
@@ -337,7 +346,7 @@ let macSizes: [(size: Int, scale: Int, filename: String)] = [
 
 for item in macSizes {
     let px = item.size * item.scale
-    try savePNG(mac1024, to: outDir.appendingPathComponent(item.filename), pixelSize: px)
+    try savePNG(mac1024, to: outDir.appendingPathComponent(item.filename), pixelSize: px, opaque: false)
 }
 
 let contentsJSON = """

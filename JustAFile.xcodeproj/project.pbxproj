@@ -18,6 +18,7 @@
 		293F9A31B67414363AFE06AA /* ExportFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118CFC245933696D16C7A698 /* ExportFormatter.swift */; };
 		2F923F1C16006AA35DFC7B93 /* EncryptedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29103589A86BE61D21C2F0AB /* EncryptedVaultStore.swift */; };
 		307949A4CEDF111447409DA0 /* DesignComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 632C04B0A810BBFACEF945AF /* DesignComponents.swift */; };
+		3B467DF0B5952DD2EF8EAD6E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6CD8FA599C11163F551B8C1 /* PrivacyInfo.xcprivacy */; };
 		3CAA143EC2183C980A11C1B9 /* CredentialStoreSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A3FD1F137EAB3B5FB17698 /* CredentialStoreSync.swift */; };
 		3DC8A17AFA59338EE7F66E70 /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
 		3E993DB40FE3848B5AA56230 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
@@ -41,6 +42,7 @@
 		9436CD3F51A44F77DD40288A /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */; };
 		97797731E8CCD271BA2A1BCF /* PKCS8Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */; };
 		ACF51B667BEBD88FB6D77499 /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A522A49882DCB7507A619 /* VaultModels.swift */; };
+		AF8DC2CCA61B0BE4A415E5BD /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E8E04B7E233EE600D038F541 /* PrivacyInfo.xcprivacy */; };
 		BA802206E8E82F0E363926B7 /* Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3205FDCED56526739F1F8E /* Base64URL.swift */; };
 		C25790DB4269AD8ED56BCCC5 /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169EA88202B95D5B301E6007 /* BiometricGate.swift */; };
 		C42162BC4332CAD3BA431D5D /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B3A5207A6112F729D89F48 /* AppConfiguration.swift */; };
@@ -108,6 +110,7 @@
 		91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPickerView.swift; sourceTree = "<group>"; };
 		92A89FED34C56C0B0003EBFC /* KeychainMasterKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainMasterKey.swift; sourceTree = "<group>"; };
 		94DBB489FA5F847828C8EEC8 /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
+		A6CD8FA599C11163F551B8C1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A71B21A8B4EF867F868E0A35 /* JustAFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustAFileTests.swift; sourceTree = "<group>"; };
 		A9AF82E2902E219F8370444B /* HandoffExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffExportSheet.swift; sourceTree = "<group>"; };
 		AA0796258CB3BB436A5F9F23 /* CXFMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CXFMapper.swift; sourceTree = "<group>"; };
@@ -115,6 +118,7 @@
 		B79137E6B09587EB524088BC /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		DB129BAB4A6A97FB79849422 /* JustAFileAutoFill.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JustAFileAutoFill.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E028ED04A799ED15EB40ED9D /* JustAFileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustAFileApp.swift; sourceTree = "<group>"; };
+		E8E04B7E233EE600D038F541 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ED4580387A537A9974CCE600 /* PKCS8Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PKCS8Inspector.swift; sourceTree = "<group>"; };
 		F4969FF7A36A69319E212FCB /* VaultViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -161,6 +165,7 @@
 			children = (
 				5ABF3D053CE2DA492545E062 /* CredentialProviderViewController.swift */,
 				91003C1BE606587C07BD0D56 /* ExtensionPickerView.swift */,
+				A6CD8FA599C11163F551B8C1 /* PrivacyInfo.xcprivacy */,
 			);
 			path = AutoFillExtension;
 			sourceTree = "<group>";
@@ -202,6 +207,7 @@
 			children = (
 				380AC69DB50E22AB8A2B2A5E /* Assets.xcassets */,
 				E028ED04A799ED15EB40ED9D /* JustAFileApp.swift */,
+				E8E04B7E233EE600D038F541 /* PrivacyInfo.xcprivacy */,
 				F4969FF7A36A69319E212FCB /* VaultViewModel.swift */,
 				91A470610F480BA6B26F7C83 /* Views */,
 			);
@@ -253,6 +259,7 @@
 			buildConfigurationList = FE30387C3421BDF3AB3F25D9 /* Build configuration list for PBXNativeTarget "JustAFileAutoFill" */;
 			buildPhases = (
 				67A9B21B3C574F19D86ADBB3 /* Sources */,
+				A776D6BE65BBB68D198B5C42 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -352,6 +359,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				FFBFA3FDB1A40043163E96B9 /* Assets.xcassets in Resources */,
+				AF8DC2CCA61B0BE4A415E5BD /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A776D6BE65BBB68D198B5C42 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3B467DF0B5952DD2EF8EAD6E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
