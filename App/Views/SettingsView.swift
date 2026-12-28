@@ -39,6 +39,13 @@ struct SettingsView: View {
                     } label: {
                         Label("Sync AutoFill Identities", systemImage: "arrow.triangle.2.circlepath")
                     }
+
+                    Button {
+                        dismiss()
+                        viewModel.lock()
+                    } label: {
+                        Label("Lock Vault Now", systemImage: "lock.fill")
+                    }
                 } header: {
                     Text("Security & AutoFill")
                 } footer: {

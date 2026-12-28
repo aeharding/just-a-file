@@ -1,6 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 struct CredentialFileDocument: FileDocument {
     static var readableContentTypes: [UTType] {
         var types: [UTType] = [.json, .plainText]
@@ -31,14 +35,26 @@ struct ShareableCredentialFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .data) { item in
-            let dir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("JustAFileExports", isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent(item.filename)
-            try item.data.write(to: url, options: [.atomic])
+            let url = try ExportTempFileWriter.write(data: item.data, filename: item.filename)
             return SentTransferredFile(url)
         }
     }
+}
+
+private enum ExportTempFileWriter {
+    static func write(data: Data, filename: String) throws -> URL {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("JustAFileExports", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(filename)
+        try data.write(to: url, options: [.atomic])
+        return url
+    }
+}
+
+private enum ExportDeliveryAction {
+    case saveToFiles
+    case shareSheet
 }
 
 struct ExportOptionsSheet: View {
@@ -49,9 +65,11 @@ struct ExportOptionsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedFormat: CredentialExportFormat = .cxfJSON
+    @State private var pendingAction: ExportDeliveryAction?
     @State private var showingSupervisionAlert = false
     @State private var approvedArtifact: ExportArtifact?
     @State private var showingFileExporter = false
+    @State private var shareFileURL: URL?
     @State private var localError: String?
 
     private var availableFormats: [CredentialExportFormat] {
@@ -75,7 +93,6 @@ struct ExportOptionsSheet: View {
                     ForEach(availableFormats) { format in
                         Button {
                             selectedFormat = format
-                            approvedArtifact = nil
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: selectedFormat == format ? "checkmark.circle.fill" : "circle")
@@ -98,69 +115,41 @@ struct ExportOptionsSheet: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text(targetItem == nil ? "Export Whole Vault Format" : "Single-Item Export Format")
+                    Text("Format")
                 } footer: {
                     if let targetItem {
-                        Text("Selected item: \(targetItem.displayTitle).")
+                        Text("Exporting: \(targetItem.displayTitle)")
                     } else {
-                        Text("Includes \(viewModel.passkeyCount) passkey(s) and \(viewModel.passwordCount) password(s).")
+                        Text("Exporting \(viewModel.passkeyCount) passkey(s) and \(viewModel.passwordCount) password(s).")
                     }
                 }
 
-                if let artifact = approvedArtifact {
-                    Section {
-                        HStack {
-                            Label(artifact.filename, systemImage: "doc.text")
-                                .font(.system(.caption, design: .monospaced))
-                                .lineLimit(2)
-                            Spacer()
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(artifact.data.count), countStyle: .file))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                Section("Destination") {
+                    Button {
+                        pendingAction = .saveToFiles
+                        showingSupervisionAlert = true
+                    } label: {
+                        Label("Save to Files…", systemImage: "folder.badge.plus")
+                            .fontWeight(.semibold)
+                    }
 
-                        Button {
-                            showingFileExporter = true
-                        } label: {
-                            Label("Save to Files…", systemImage: "folder.badge.plus")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-
+                    #if os(iOS)
+                    Button {
+                        pendingAction = .shareSheet
+                        showingSupervisionAlert = true
+                    } label: {
+                        Label("Share File…", systemImage: "square.and.arrow.up")
+                    }
+                    #else
+                    if let artifact = try? viewModel.makeExportArtifact(for: targetItem, format: selectedFormat) {
                         ShareLink(
                             item: ShareableCredentialFile(data: artifact.data, filename: artifact.filename),
                             preview: SharePreview(artifact.filename, image: Image(systemName: "doc.text"))
                         ) {
                             Label("Share File…", systemImage: "square.and.arrow.up")
-                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-
-                        if let utf8 = String(data: artifact.data, encoding: .utf8) {
-                            Button {
-                                viewModel.copyToClipboard(utf8, label: artifact.filename)
-                            } label: {
-                                Label("Copy File Contents", systemImage: "doc.on.doc")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    } header: {
-                        Text("File Ready")
                     }
-                } else {
-                    Section {
-                        Button {
-                            showingSupervisionAlert = true
-                        } label: {
-                            Label(
-                                isSinglePasskey ? "Export This Single Passkey" : "Prepare Export File",
-                                systemImage: "square.and.arrow.up"
-                            )
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
+                    #endif
                 }
 
                 if let localError {
@@ -172,13 +161,13 @@ struct ExportOptionsSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(targetItem == nil ? "Export Vault" : "Export Credential")
+            .navigationTitle(targetItem == nil ? "Export Vault" : "Export Passkey")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
             }
             .onAppear {
@@ -187,9 +176,11 @@ struct ExportOptionsSheet: View {
                 }
             }
             .alert("Proceed Without Supervision?", isPresented: $showingSupervisionAlert) {
-                Button("Take Me Back to Safety", role: .cancel) {}
+                Button("Take Me Back to Safety", role: .cancel) {
+                    pendingAction = nil
+                }
                 Button("Give Me My File") {
-                    prepareExportAndSave()
+                    executeApprovedExport()
                 }
             } message: {
                 if isSinglePasskey {
@@ -208,26 +199,69 @@ struct ExportOptionsSheet: View {
             ) { result in
                 switch result {
                 case .success:
-                    viewModel.showToast("Saved \(approvedArtifact?.filename ?? "file") to disk.")
+                    viewModel.showToast("Saved \(approvedArtifact?.filename ?? "file").")
                     dismiss()
                 case .failure(let error):
                     localError = error.localizedDescription
                 }
             }
+            #if os(iOS)
+            .sheet(item: Binding(
+                get: { shareFileURL.map(ShareURLItem.init) },
+                set: { if $0 == nil { shareFileURL = nil } }
+            )) { item in
+                ActivityShareSheet(url: item.url) { completed in
+                    if completed {
+                        viewModel.showToast("Shared \(item.url.lastPathComponent).")
+                        dismiss()
+                    }
+                }
+                .presentationDetents([.medium, .large])
+            }
+            #endif
         }
         #if os(macOS)
-        .frame(minWidth: 460, minHeight: 420)
+        .frame(minWidth: 460, minHeight: 380)
         #endif
     }
 
-    private func prepareExportAndSave() {
+    private func executeApprovedExport() {
         localError = nil
+        let action = pendingAction ?? .saveToFiles
+        pendingAction = nil
         do {
             let artifact = try viewModel.makeExportArtifact(for: targetItem, format: selectedFormat)
             approvedArtifact = artifact
-            showingFileExporter = true
+            switch action {
+            case .saveToFiles:
+                showingFileExporter = true
+            case .shareSheet:
+                shareFileURL = try ExportTempFileWriter.write(data: artifact.data, filename: artifact.filename)
+            }
         } catch {
             localError = error.localizedDescription
         }
     }
 }
+
+#if os(iOS)
+private struct ShareURLItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+private struct ActivityShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    let onComplete: (Bool) -> Void
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            onComplete(completed)
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+#endif

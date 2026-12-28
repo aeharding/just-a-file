@@ -6,6 +6,7 @@ struct ItemDetailView: View {
     @Bindable var viewModel: VaultViewModel
 
     @Environment(\.credentialExportManager) private var credentialExportManager
+    @Environment(\.dismiss) private var dismiss
 
     @State private var showingExportSheet = false
     @State private var showingDeleteConfirm = false
@@ -21,43 +22,30 @@ struct ItemDetailView: View {
     }()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                headerCard
+        List {
+            headerSection
 
-                if let passkey = item.passkey {
-                    passkeySection(passkey)
-                }
-
-                if let password = item.password {
-                    passwordSection(password)
-                }
-
-                if !item.urls.isEmpty || (item.notes?.isEmpty == false) {
-                    additionalMetadataSection
-                }
-
-                if !viewModel.classicVaultMode {
-                    transferSection
-                }
+            if let passkey = item.passkey {
+                passkeySections(passkey)
             }
-            .padding(20)
-            .frame(maxWidth: 820, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .center)
+
+            if let password = item.password {
+                passwordSection(password)
+            }
+
+            if !item.urls.isEmpty || (item.notes?.isEmpty == false) {
+                detailsSection
+            }
+
+            actionsSection
         }
-        .navigationTitle(item.displayTitle)
         #if os(iOS)
+        .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
+        #else
+        .listStyle(.inset)
         #endif
-        .toolbar {
-            ToolbarItem(placement: .destructiveAction) {
-                Button(role: .destructive) {
-                    showingDeleteConfirm = true
-                } label: {
-                    Label("Delete", systemImage: "trash")
-                }
-            }
-        }
+        .navigationTitle(item.displayTitle)
         .confirmationDialog(
             "Delete Credential?",
             isPresented: $showingDeleteConfirm,
@@ -65,6 +53,7 @@ struct ItemDetailView: View {
         ) {
             Button("Delete Permanently", role: .destructive) {
                 viewModel.deleteItem(id: item.id)
+                dismiss()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -75,237 +64,172 @@ struct ItemDetailView: View {
         }
     }
 
-    // MARK: - Header
+    // MARK: - Header & Primary Actions
 
-    private var headerCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.14))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: item.hasPasskey ? "person.badge.key.fill" : "key.horizontal.fill")
-                        .font(.title3)
-                        .foregroundStyle(Color.accentColor)
+    private var headerSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(item.displayTitle)
+                    .font(.title3.weight(.bold))
+
+                let formattedDate = Self.createdDateFormatter.string(from: item.passkey?.createdAt ?? item.createdAt)
+                if item.hasPasskey && !viewModel.classicVaultMode {
+                    Text("Created \(formattedDate) (and, shockingly, the rest of the key below)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Created \(formattedDate)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 4)
+
+            if let passkey = item.passkey, !viewModel.classicVaultMode {
+                let inspection = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8)
+
+                Button {
+                    showingExportSheet = true
+                } label: {
+                    Label("Export This Single Passkey", systemImage: "square.and.arrow.up")
+                        .fontWeight(.semibold)
                 }
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.displayTitle)
-                        .font(.title2.weight(.bold))
-
-                    let formattedDate = Self.createdDateFormatter.string(from: item.passkey?.createdAt ?? item.createdAt)
-                    if item.hasPasskey {
-                        if viewModel.classicVaultMode {
-                            Text("Created \(formattedDate)")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text("Created \(formattedDate) (and, shockingly, the rest of the key below)")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    } else {
-                        Text("Created \(formattedDate)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                Button {
+                    viewModel.copyToClipboard(inspection.privateKeyPEM, label: "PKCS#8 private key (PEM)")
+                } label: {
+                    Label("Copy Private Key", systemImage: "doc.on.doc")
+                }
+            } else if !item.hasPasskey && !viewModel.classicVaultMode {
+                Button {
+                    showingExportSheet = true
+                } label: {
+                    Label("Export This Item to File…", systemImage: "square.and.arrow.up")
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    // MARK: - Passkey Section
+    // MARK: - Passkey Metadata & Raw Key
 
     @ViewBuilder
-    private func passkeySection(_ passkey: VaultPasskey) -> some View {
-        let inspection = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8)
-
+    private func passkeySections(_ passkey: VaultPasskey) -> some View {
         if viewModel.classicVaultMode {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Passkey", systemImage: "person.badge.key.fill")
-                    .font(.headline)
-
-                MetadataRow(
-                    label: "Account",
-                    value: passkey.userName,
-                    isMonospace: false,
-                    onCopy: nil
-                )
-
-                Text("Private key material, WebAuthn identifiers, and single-item export are hidden because Classic Vault Mode is enabled in Settings.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
+            Section {
+                LabeledContent("Account", value: passkey.userName)
+            } header: {
+                Text("Passkey")
+            } footer: {
+                Text("Private key details and single-item export are hidden because Classic Vault Mode is enabled in Settings.")
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Button {
-                        viewModel.copyToClipboard(inspection.privateKeyPEM, label: "PKCS#8 private key (PEM)")
-                    } label: {
-                        Label("Copy Private Key", systemImage: "doc.on.doc")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+            let inspection = PKCS8Inspector.inspect(pkcs8DER: passkey.privateKeyPKCS8)
+            let credIDText = showCredentialIDHex
+                ? passkey.credentialID.lowercaseHexString
+                : passkey.credentialID.base64URLEncodedString
+            let userHandleText = passkey.userHandle.base64URLEncodedString
+            let utf8Handle = printableUTF8(from: passkey.userHandle)
 
-                    Button {
-                        showingExportSheet = true
-                    } label: {
-                        Label("Export This Single Passkey", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+            Section("WebAuthn Passkey") {
+                CopyableRow(
+                    title: "Relying Party (rpId)",
+                    value: passkey.relyingPartyIdentifier,
+                    monospace: true
+                ) {
+                    viewModel.copyToClipboard(passkey.relyingPartyIdentifier, label: "rpId")
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("WebAuthn Passkey Metadata")
-                        .font(.headline)
+                CopyableRow(
+                    title: "Username",
+                    value: passkey.userName,
+                    monospace: false
+                ) {
+                    viewModel.copyToClipboard(passkey.userName, label: "username")
+                }
 
-                    MetadataRow(
-                        label: "Relying Party (rpId)",
-                        value: passkey.relyingPartyIdentifier,
-                        isMonospace: true,
-                        onCopy: { viewModel.copyToClipboard(passkey.relyingPartyIdentifier, label: "rpId") }
-                    )
-
-                    Divider()
-
-                    MetadataRow(
-                        label: "Username",
-                        value: passkey.userName,
-                        isMonospace: false,
-                        onCopy: { viewModel.copyToClipboard(passkey.userName, label: "username") }
-                    )
-
-                    if !passkey.userDisplayName.isEmpty && passkey.userDisplayName != passkey.userName {
-                        Divider()
-                        MetadataRow(
-                            label: "User Display Name",
-                            value: passkey.userDisplayName,
-                            isMonospace: false,
-                            onCopy: { viewModel.copyToClipboard(passkey.userDisplayName, label: "display name") }
-                        )
+                if !passkey.userDisplayName.isEmpty && passkey.userDisplayName != passkey.userName {
+                    CopyableRow(
+                        title: "Display Name",
+                        value: passkey.userDisplayName,
+                        monospace: false
+                    ) {
+                        viewModel.copyToClipboard(passkey.userDisplayName, label: "display name")
                     }
+                }
 
-                    Divider()
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text("Credential ID")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Button(showCredentialIDHex ? "Show Base64URL" : "Show Hex") {
-                                showCredentialIDHex.toggle()
-                            }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Credential ID")
                             .font(.caption)
-                        }
-                        let credValue = showCredentialIDHex
-                            ? passkey.credentialID.lowercaseHexString
-                            : passkey.credentialID.base64URLEncodedString
-                        MetadataRow(
-                            label: nil,
-                            value: credValue,
-                            isMonospace: true,
-                            onCopy: { viewModel.copyToClipboard(credValue, label: "credentialId") }
-                        )
-                    }
-
-                    Divider()
-
-                    let userHandleBase64 = passkey.userHandle.base64URLEncodedString
-                    let utf8Preview = printableUTF8(from: passkey.userHandle)
-                    MetadataRow(
-                        label: utf8Preview.map { "User Handle (UTF-8: \($0))" } ?? "User Handle (Base64URL)",
-                        value: userHandleBase64,
-                        isMonospace: true,
-                        onCopy: { viewModel.copyToClipboard(userHandleBase64, label: "userHandle") }
-                    )
-
-                    Divider()
-
-                    MetadataRow(
-                        label: "Algorithm / Curve",
-                        value: "\(inspection.algorithm.displayName) · \(inspection.coseLabel)",
-                        isMonospace: true,
-                        onCopy: { viewModel.copyToClipboard(inspection.algorithm.displayName, label: "algorithm") }
-                    )
-
-                    Divider()
-
-                    MetadataRow(
-                        label: "Backup Eligibility",
-                        value: "BE = 1 (Extractable Software Key · \(inspection.rawKeyByteCount) bytes PKCS#8 DER)",
-                        isMonospace: true,
-                        onCopy: nil
-                    )
-
-                    if let fingerprint = inspection.publicKeyFingerprintSHA256 {
-                        Divider()
-                        MetadataRow(
-                            label: "Public Key Fingerprint (SHA-256)",
-                            value: fingerprint,
-                            isMonospace: true,
-                            onCopy: { viewModel.copyToClipboard(fingerprint, label: "public key fingerprint") }
-                        )
-                    }
-                }
-                .padding(16)
-                .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Raw Private Key (PKCS#8)")
-                            .font(.headline)
-                        Spacer()
-                        Picker("Encoding", selection: $showPrivateKeyBase64URL) {
-                            Text("PEM").tag(false)
-                            Text("Base64URL").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 180)
-                    }
-
-                    let rawKeyText = showPrivateKeyBase64URL
-                        ? inspection.privateKeyBase64URL
-                        : inspection.privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines)
-
-                    Text(rawKeyText)
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
-                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    HStack {
-                        Button {
-                            viewModel.copyToClipboard(
-                                rawKeyText,
-                                label: showPrivateKeyBase64URL ? "raw private key (Base64URL)" : "raw private key (PEM)"
-                            )
-                        } label: {
-                            Label("Copy \(showPrivateKeyBase64URL ? "Base64URL" : "PEM")", systemImage: "doc.on.doc")
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-
-                        Spacer()
-
-                        Text("Stored encrypted locally with AES-256-GCM")
-                            .font(.caption2)
                             .foregroundStyle(.secondary)
+                        Spacer()
+                        Button(showCredentialIDHex ? "Base64URL" : "Hex") {
+                            showCredentialIDHex.toggle()
+                        }
+                        .font(.caption)
+                    }
+                    CopyableValueButton(value: credIDText, monospace: true) {
+                        viewModel.copyToClipboard(credIDText, label: "credentialId")
                     }
                 }
-                .padding(16)
-                .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 2)
+
+                CopyableRow(
+                    title: utf8Handle.map { "User Handle (\($0))" } ?? "User Handle",
+                    value: userHandleText,
+                    monospace: true
+                ) {
+                    viewModel.copyToClipboard(userHandleText, label: "userHandle")
+                }
+
+                CopyableRow(
+                    title: "Algorithm / Curve",
+                    value: "\(inspection.algorithm.displayName) · \(inspection.coseLabel)",
+                    monospace: true
+                ) {
+                    viewModel.copyToClipboard(inspection.algorithm.displayName, label: "algorithm")
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Backup Eligibility")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("BE = 1 · Extractable Software Key (\(inspection.rawKeyByteCount) B PKCS#8)")
+                        .font(.system(.footnote, design: .monospaced))
+                }
+                .padding(.vertical, 2)
+
+                if let fingerprint = inspection.publicKeyFingerprintSHA256 {
+                    CopyableRow(
+                        title: "Public Key Fingerprint (SHA-256)",
+                        value: fingerprint,
+                        monospace: true
+                    ) {
+                        viewModel.copyToClipboard(fingerprint, label: "public key fingerprint")
+                    }
+                }
+            }
+
+            Section {
+                Picker("Format", selection: $showPrivateKeyBase64URL) {
+                    Text("PKCS#8 PEM").tag(false)
+                    Text("Base64URL").tag(true)
+                }
+                .pickerStyle(.segmented)
+
+                let rawKeyText = showPrivateKeyBase64URL
+                    ? inspection.privateKeyBase64URL
+                    : inspection.privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines)
+
+                Text(rawKeyText)
+                    .font(.system(.caption2, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
+            } header: {
+                Text("Raw Private Key")
+            } footer: {
+                Text("Tap any field above to copy it. Stored locally using AES-256-GCM.")
             }
         }
     }
@@ -313,23 +237,15 @@ struct ItemDetailView: View {
     // MARK: - Password Section
 
     private func passwordSection(_ password: VaultPassword) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Password Credential")
-                .font(.headline)
-
-            MetadataRow(
-                label: "Username",
-                value: password.username,
-                isMonospace: false,
-                onCopy: { viewModel.copyToClipboard(password.username, label: "username") }
-            )
-
-            Divider()
+        Section("Password") {
+            CopyableRow(title: "Username", value: password.username, monospace: false) {
+                viewModel.copyToClipboard(password.username, label: "username")
+            }
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("Password")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button(revealPassword ? "Hide" : "Reveal") {
@@ -337,86 +253,56 @@ struct ItemDetailView: View {
                     }
                     .font(.caption)
                 }
-
-                HStack(alignment: .top) {
-                    Text(revealPassword ? password.password : String(repeating: "•", count: max(8, min(password.password.count, 20))))
-                        .font(.system(.body, design: .monospaced))
-                        .textSelection(.enabled)
-                    Spacer()
-                    Button {
-                        viewModel.copyToClipboard(password.password, label: "password")
-                    } label: {
-                        Image(systemName: "doc.on.doc")
-                    }
-                    .buttonStyle(.borderless)
+                CopyableValueButton(
+                    value: revealPassword ? password.password : String(repeating: "•", count: max(8, min(password.password.count, 18))),
+                    monospace: true
+                ) {
+                    viewModel.copyToClipboard(password.password, label: "password")
                 }
             }
-
-            if !item.hasPasskey && !viewModel.classicVaultMode {
-                Divider()
-                Button {
-                    showingExportSheet = true
-                } label: {
-                    Label("Export This Item to File…", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(.bordered)
-            }
+            .padding(.vertical, 2)
         }
-        .padding(16)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    // MARK: - Additional Metadata
+    // MARK: - Details & Actions
 
-    private var additionalMetadataSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Details")
-                .font(.headline)
-
+    private var detailsSection: some View {
+        Section("Details") {
             if !item.urls.isEmpty {
-                MetadataRow(
-                    label: item.urls.count == 1 ? "Website" : "Websites",
+                CopyableRow(
+                    title: item.urls.count == 1 ? "Website" : "Websites",
                     value: item.urls.joined(separator: "\n"),
-                    isMonospace: true,
-                    onCopy: { viewModel.copyToClipboard(item.urls.joined(separator: "\n"), label: "website URL") }
-                )
+                    monospace: true
+                ) {
+                    viewModel.copyToClipboard(item.urls.joined(separator: "\n"), label: "website")
+                }
             }
-
             if let notes = item.notes, !notes.isEmpty {
-                if !item.urls.isEmpty { Divider() }
-                MetadataRow(
-                    label: "Notes",
-                    value: notes,
-                    isMonospace: false,
-                    onCopy: { viewModel.copyToClipboard(notes, label: "notes") }
-                )
+                CopyableRow(title: "Notes", value: notes, monospace: false) {
+                    viewModel.copyToClipboard(notes, label: "notes")
+                }
             }
         }
-        .padding(16)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    // MARK: - Bidirectional CXP Transfer
-
-    private var transferSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Credential Exchange (CXP)")
-                .font(.headline)
-            Text("Transfer this credential directly to any CXP-compatible credential manager without writing a file.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button {
-                Task {
-                    await viewModel.exportViaCXP(items: [item], exportManager: credentialExportManager)
+    private var actionsSection: some View {
+        Section {
+            if !viewModel.classicVaultMode {
+                Button {
+                    Task {
+                        await viewModel.exportViaCXP(items: [item], exportManager: credentialExportManager)
+                    }
+                } label: {
+                    Label("Transfer to Another App (CXP)", systemImage: "arrow.left.arrow.right")
                 }
-            } label: {
-                Label("Transfer to Another App (CXP)", systemImage: "arrow.left.arrow.right")
             }
-            .buttonStyle(.bordered)
+
+            Button(role: .destructive) {
+                showingDeleteConfirm = true
+            } label: {
+                Label("Delete Credential", systemImage: "trash")
+            }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func printableUTF8(from data: Data) -> String? {
@@ -429,33 +315,43 @@ struct ItemDetailView: View {
     }
 }
 
-private struct MetadataRow: View {
-    let label: String?
+private struct CopyableRow: View {
+    let title: String
     let value: String
-    let isMonospace: Bool
-    let onCopy: (() -> Void)?
+    let monospace: Bool
+    let onCopy: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let label {
-                Text(label)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            HStack(alignment: .top, spacing: 10) {
-                Text(value)
-                    .font(isMonospace ? .system(.callout, design: .monospaced) : .callout)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let onCopy {
-                    Button(action: onCopy) {
-                        Image(systemName: "doc.on.doc")
-                            .font(.callout)
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Copy")
-                }
-            }
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            CopyableValueButton(value: value, monospace: monospace, onCopy: onCopy)
         }
+        .padding(.vertical, 2)
+    }
+}
+
+private struct CopyableValueButton: View {
+    let value: String
+    let monospace: Bool
+    let onCopy: () -> Void
+
+    var body: some View {
+        Button(action: onCopy) {
+            HStack(alignment: .top, spacing: 8) {
+                Text(value)
+                    .font(monospace ? .system(.footnote, design: .monospaced) : .callout)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "doc.on.doc")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .padding(.top, 2)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

@@ -6,32 +6,56 @@ struct VaultListView: View {
     @Bindable var viewModel: VaultViewModel
     @Environment(\.credentialExportManager) private var credentialExportManager
 
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
+
     @State private var showingInfoSheet = false
     @State private var showingSettingsSheet = false
     @State private var showingAddSheet = false
     @State private var showingFileImporter = false
     @State private var showingVaultExportSheet = false
 
+    private var useCompactStack: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    private var showFilterBar: Bool {
+        viewModel.passkeyCount > 0 && viewModel.passwordCount > 0
+    }
+
     var body: some View {
-        NavigationSplitView {
-            sidebarContent
-                .navigationTitle("Just a File")
-                .searchable(text: $viewModel.searchText, prompt: "Filter by domain, user, or title")
-                .toolbar {
-                    toolbarContent
+        Group {
+            if useCompactStack {
+                NavigationStack {
+                    listBody(isCompact: true)
+                        .navigationDestination(for: UUID.self) { itemID in
+                            if let item = viewModel.database.items.first(where: { $0.id == itemID }) {
+                                ItemDetailView(item: item, viewModel: viewModel)
+                            }
+                        }
                 }
-        } detail: {
-            if let item = viewModel.selectedItem {
-                ItemDetailView(item: item, viewModel: viewModel)
-                    .id(item.id)
-            } else if viewModel.database.items.isEmpty {
-                emptyStateView
             } else {
-                ContentUnavailableView(
-                    "Select a Credential",
-                    systemImage: "doc.plaintext",
-                    description: Text("Choose a passkey or password from your local vault to inspect or export.")
-                )
+                NavigationSplitView {
+                    listBody(isCompact: false)
+                } detail: {
+                    if let item = viewModel.selectedItem {
+                        ItemDetailView(item: item, viewModel: viewModel)
+                            .id(item.id)
+                    } else if viewModel.database.items.isEmpty {
+                        emptyStateView
+                    } else {
+                        ContentUnavailableView(
+                            "Select a Credential",
+                            systemImage: "doc.plaintext",
+                            description: Text("Choose a passkey or password to inspect or export.")
+                        )
+                    }
+                }
             }
         }
         .sheet(isPresented: $showingInfoSheet) {
@@ -77,67 +101,142 @@ struct VaultListView: View {
     }
 
     @ViewBuilder
-    private var sidebarContent: some View {
-        if viewModel.database.items.isEmpty {
-            emptyStateView
-        } else {
-            VStack(spacing: 0) {
+    private func listBody(isCompact: Bool) -> some View {
+        Group {
+            if viewModel.database.items.isEmpty {
+                emptyStateView
+            } else {
+                populatedList(isCompact: isCompact)
+            }
+        }
+        .navigationTitle("Just a File")
+        .toolbar {
+            toolbarContent
+        }
+    }
+
+    @ViewBuilder
+    private func populatedList(isCompact: Bool) -> some View {
+        VStack(spacing: 0) {
+            if showFilterBar {
                 Picker("Filter", selection: $viewModel.selectedFilter) {
                     ForEach(VaultFilter.allCases) { filter in
                         Text(filterLabel(filter)).tag(filter)
                     }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+            }
 
-                if viewModel.classicVaultMode {
-                    HStack(spacing: 6) {
-                        Image(systemName: "eye.slash")
-                            .font(.caption)
-                        Text("Classic Vault Mode is active")
-                            .font(.caption.weight(.medium))
-                        Spacer()
-                        Button("Settings") {
-                            showingSettingsSheet = true
-                        }
+            if viewModel.classicVaultMode {
+                HStack(spacing: 6) {
+                    Image(systemName: "eye.slash")
                         .font(.caption)
+                    Text("Classic Vault Mode is on")
+                        .font(.caption.weight(.medium))
+                    Spacer()
+                    Button("Turn Off") {
+                        viewModel.classicVaultMode = false
                     }
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Color.secondary.opacity(0.08))
+                    .font(.caption.weight(.semibold))
                 }
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.secondary.opacity(0.08))
+            }
 
-                List(selection: $viewModel.selectedItemID) {
-                    ForEach(viewModel.filteredItems) { item in
-                        NavigationLink(value: item.id) {
-                            VaultItemRow(item: item, classicVaultMode: viewModel.classicVaultMode)
+            if isCompact {
+                List {
+                    Section {
+                        ForEach(viewModel.filteredItems) { item in
+                            NavigationLink(value: item.id) {
+                                VaultItemRow(item: item)
+                            }
                         }
-                        .tag(item.id)
+                        .onDelete { offsets in
+                            viewModel.deleteItems(at: offsets)
+                        }
+                    } header: {
+                        Text(vaultCountHeader)
                     }
-                    .onDelete { offsets in
-                        viewModel.deleteItems(at: offsets)
+
+                    if !viewModel.classicVaultMode {
+                        Section {
+                            Button {
+                                showingVaultExportSheet = true
+                            } label: {
+                                Label("Export Whole Vault to File…", systemImage: "square.and.arrow.up")
+                            }
+
+                            Button {
+                                Task {
+                                    await viewModel.exportViaCXP(
+                                        items: viewModel.database.items,
+                                        exportManager: credentialExportManager
+                                    )
+                                }
+                            } label: {
+                                Label("Transfer Vault to Another App…", systemImage: "arrow.left.arrow.right")
+                            }
+                        }
                     }
                 }
                 #if os(iOS)
                 .listStyle(.insetGrouped)
-                #else
-                .listStyle(.sidebar)
                 #endif
+                .searchable(text: $viewModel.searchText, prompt: "Search passkeys and passwords")
+            } else {
+                List(selection: $viewModel.selectedItemID) {
+                    Section {
+                        ForEach(viewModel.filteredItems) { item in
+                            NavigationLink(value: item.id) {
+                                VaultItemRow(item: item)
+                            }
+                            .tag(item.id)
+                        }
+                        .onDelete { offsets in
+                            viewModel.deleteItems(at: offsets)
+                        }
+                    } header: {
+                        Text(vaultCountHeader)
+                    }
+                }
+                #if os(macOS)
+                .listStyle(.sidebar)
+                #else
+                .listStyle(.insetGrouped)
+                #endif
+                .searchable(text: $viewModel.searchText, prompt: "Search vault")
+                .safeAreaInset(edge: .bottom) {
+                    if !viewModel.classicVaultMode {
+                        HStack {
+                            Button {
+                                showingVaultExportSheet = true
+                            } label: {
+                                Label("Export Vault…", systemImage: "square.and.arrow.up")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .padding(12)
+                        .background(.bar)
+                    }
+                }
             }
         }
     }
 
     private var emptyStateView: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 24) {
             Spacer()
 
-            Image(systemName: "doc.badge.gearshape")
-                .font(.system(size: 48, weight: .light))
-                .foregroundStyle(.secondary)
+            VStack(spacing: 14) {
+                Image(systemName: "doc.text")
+                    .font(.system(size: 46, weight: .light))
+                    .foregroundStyle(.secondary)
 
-            VStack(spacing: 10) {
                 Text("No credentials yet.")
                     .font(.title3.weight(.semibold))
                     .italic()
@@ -146,36 +245,33 @@ struct VaultListView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 420)
+                    .frame(maxWidth: 340)
             }
 
-            VStack(spacing: 10) {
+            VStack(spacing: 14) {
                 Button {
                     viewModel.generateTestPasskey()
                 } label: {
                     Label("Generate Test Passkey", systemImage: "key.fill")
-                        .frame(minWidth: 230)
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: 260)
+                        .padding(.vertical, 4)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                HStack(spacing: 12) {
-                    Button {
+                HStack(spacing: 16) {
+                    Button("Import .json File") {
                         showingFileImporter = true
-                    } label: {
-                        Label("Import JSON File", systemImage: "square.and.arrow.down")
                     }
-                    .buttonStyle(.bordered)
-
-                    Button {
+                    Text("·")
+                        .foregroundStyle(.quaternary)
+                    Button("Add Manually") {
                         showingAddSheet = true
-                    } label: {
-                        Label("Add Manually", systemImage: "plus")
                     }
-                    .buttonStyle(.bordered)
                 }
+                .font(.subheadline)
             }
-            .padding(.top, 4)
 
             Spacer()
         }
@@ -185,6 +281,50 @@ struct VaultListView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
+        #if os(iOS)
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                showingInfoSheet = true
+            } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("How Your Passkeys Actually Work")
+        }
+
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Menu {
+                Button {
+                    viewModel.generateTestPasskey()
+                } label: {
+                    Label("Generate Test Passkey", systemImage: "key.fill")
+                }
+
+                Button {
+                    showingAddSheet = true
+                } label: {
+                    Label("New Password or Passkey…", systemImage: "plus.rectangle.on.rectangle")
+                }
+
+                Divider()
+
+                Button {
+                    showingFileImporter = true
+                } label: {
+                    Label("Import .json File…", systemImage: "square.and.arrow.down")
+                }
+            } label: {
+                Image(systemName: "plus")
+            }
+            .accessibilityLabel("Add Credential")
+
+            Button {
+                showingSettingsSheet = true
+            } label: {
+                Image(systemName: "gearshape")
+            }
+            .accessibilityLabel("Settings")
+        }
+        #else
         ToolbarItem(placement: .primaryAction) {
             Menu {
                 Button {
@@ -204,31 +344,10 @@ struct VaultListView: View {
                 Button {
                     showingFileImporter = true
                 } label: {
-                    Label("Import JSON File…", systemImage: "square.and.arrow.down")
-                }
-
-                if !viewModel.database.items.isEmpty {
-                    Divider()
-
-                    Button {
-                        showingVaultExportSheet = true
-                    } label: {
-                        Label("Export Whole Vault to File…", systemImage: "square.and.arrow.up")
-                    }
-
-                    Button {
-                        Task {
-                            await viewModel.exportViaCXP(
-                                items: viewModel.database.items,
-                                exportManager: credentialExportManager
-                            )
-                        }
-                    } label: {
-                        Label("Transfer Vault to Another App…", systemImage: "arrow.left.arrow.right")
-                    }
+                    Label("Import .json File…", systemImage: "square.and.arrow.down")
                 }
             } label: {
-                Label("Add or Exchange", systemImage: "plus")
+                Label("Add", systemImage: "plus")
             }
         }
 
@@ -238,7 +357,6 @@ struct VaultListView: View {
             } label: {
                 Label("How Your Passkeys Actually Work", systemImage: "questionmark.circle")
             }
-            .help("How Your Passkeys Actually Work")
         }
 
         ToolbarItem(placement: .automatic) {
@@ -247,72 +365,56 @@ struct VaultListView: View {
             } label: {
                 Label("Settings", systemImage: "gearshape")
             }
-            .help("Settings")
         }
+        #endif
+    }
 
-        ToolbarItem(placement: .automatic) {
-            Button {
-                viewModel.lock()
-            } label: {
-                Label("Lock Vault", systemImage: "lock.fill")
-            }
-            .help("Lock Vault")
-        }
+    private var vaultCountHeader: String {
+        let count = viewModel.filteredItems.count
+        return count == 1 ? "1 Credential" : "\(count) Credentials"
     }
 
     private func filterLabel(_ filter: VaultFilter) -> String {
         switch filter {
-        case .all:
-            return "All (\(viewModel.database.items.count))"
-        case .passkeys:
-            return "Passkeys (\(viewModel.passkeyCount))"
-        case .passwords:
-            return "Passwords (\(viewModel.passwordCount))"
+        case .all: return "All (\(viewModel.database.items.count))"
+        case .passkeys: return "Passkeys (\(viewModel.passkeyCount))"
+        case .passwords: return "Passwords (\(viewModel.passwordCount))"
         }
     }
 }
 
 private struct VaultItemRow: View {
     let item: VaultItem
-    let classicVaultMode: Bool
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: item.hasPasskey ? "person.badge.key.fill" : "key.horizontal.fill")
-                .font(.title3)
+                .font(.body.weight(.medium))
                 .foregroundStyle(item.hasPasskey ? Color.accentColor : .secondary)
-                .frame(width: 28)
+                .frame(width: 28, height: 28)
+                .background(
+                    (item.hasPasskey ? Color.accentColor : Color.secondary).opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                )
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayTitle)
                     .font(.body.weight(.medium))
                     .lineLimit(1)
 
-                if !item.displayAccountLabel.isEmpty {
-                    Text(item.displayAccountLabel)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                HStack(spacing: 6) {
+                    if !item.displayAccountLabel.isEmpty {
+                        Text(item.displayAccountLabel)
+                            .lineLimit(1)
+                    }
+                    if item.hasPasskey && item.hasPassword {
+                        Text("· Passkey & Password")
+                    } else if item.hasPasskey {
+                        Text("· Passkey")
+                    }
                 }
-            }
-
-            Spacer()
-
-            HStack(spacing: 4) {
-                if item.hasPasskey {
-                    Text("Passkey")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.14), in: Capsule())
-                }
-                if item.hasPassword {
-                    Text("Password")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.secondary.opacity(0.14), in: Capsule())
-                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)

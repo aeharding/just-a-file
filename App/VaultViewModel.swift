@@ -253,8 +253,9 @@ public final class VaultViewModel {
     }
 
     public func completeCXPImport(token: UUID, importManager: ASCredentialImportManager) async {
+        nonisolated(unsafe) let manager = importManager
         do {
-            let exportedData = try await Self.fetchImportedCredentials(token: token)
+            let exportedData = try await manager.importCredentials(token: token)
             let incomingItems = CXFMapper.vaultItems(from: exportedData)
             let summary = CXFMapper.merge(
                 importedItems: incomingItems,
@@ -267,13 +268,8 @@ public final class VaultViewModel {
             }
             activeImportSummary = summary
         } catch {
-            errorBannerMessage = "Credential Exchange import failed: \(error.localizedDescription)"
+            errorBannerMessage = "Credential Exchange import failed: \(Self.detailedErrorMessage(error))"
         }
-    }
-
-    private nonisolated static func fetchImportedCredentials(token: UUID) async throws -> ASExportedCredentialData {
-        let manager = ASCredentialImportManager()
-        return try await manager.importCredentials(token: token)
     }
 
     public func exportViaCXP(
@@ -286,7 +282,7 @@ public final class VaultViewModel {
         }
         nonisolated(unsafe) let manager = exportManager
         do {
-            let options = try await manager.requestExport(for: nil)
+            let options = try await manager.requestExport(for: AppConfiguration.autoFillExtensionBundleID)
             let payload = CXFMapper.exportedCredentialData(
                 items: items,
                 database: database,
@@ -295,11 +291,27 @@ public final class VaultViewModel {
             try await manager.exportCredentials(payload)
             showToast("Ceremonial transfer handed off to receiving app.")
         } catch {
-            if let nsError = error as NSError?, nsError.code == 1 || nsError.code == -2 {
+            let nsError = error as NSError
+            if nsError.code == ASAuthorizationError.canceled.rawValue || nsError.code == 1 || nsError.code == -2 {
                 return
             }
-            errorBannerMessage = "Credential Exchange transfer did not complete: \(error.localizedDescription)"
+            errorBannerMessage = "Credential Exchange transfer did not complete: \(Self.detailedErrorMessage(error))"
         }
+    }
+
+    private static func detailedErrorMessage(_ error: Error) -> String {
+        let nsError = error as NSError
+        var parts: [String] = [nsError.localizedDescription]
+        if let reason = nsError.localizedFailureReason, !reason.isEmpty, !nsError.localizedDescription.contains(reason) {
+            parts.append(reason)
+        }
+        if let debug = nsError.userInfo[NSDebugDescriptionErrorKey] as? String, !debug.isEmpty {
+            parts.append(debug)
+        }
+        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError {
+            parts.append("(\(underlying.domain) \(underlying.code): \(underlying.localizedDescription))")
+        }
+        return parts.joined(separator: " ")
     }
 
     // MARK: - File Import & Export
