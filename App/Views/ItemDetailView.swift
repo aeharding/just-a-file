@@ -389,23 +389,31 @@ private struct CopyableFieldRow: View {
     let monospace: Bool
     let onCopy: () -> Void
 
+    @State private var copiedRecently = false
+
     var body: some View {
-        Button(action: onCopy) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                HStack(alignment: .top, spacing: 8) {
+        Button {
+            onCopy()
+            withAnimation(.snappy) { copiedRecently = true }
+            Task {
+                try? await Task.sleep(for: .seconds(1.2))
+                withAnimation(.snappy) { copiedRecently = false }
+            }
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Text(value)
                         .font(monospace ? .system(.footnote, design: .monospaced) : .callout)
                         .foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "doc.on.doc")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .padding(.top, 2)
                 }
+                Image(systemName: copiedRecently ? "checkmark" : "doc.on.doc")
+                    .font(.subheadline)
+                    .foregroundStyle(copiedRecently ? .green : Color.accentColor)
             }
             .padding(.vertical, 2)
             .contentShape(Rectangle())
